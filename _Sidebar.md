@@ -15,4 +15,5 @@
 
 ### Developer & Support
 * **[Developer API Guide](Developer-API)**
+* **[Events & Hooks Reference](Events-&-Hooks)**
 * **[Troubleshooting & FAQ](Troubleshooting-&-FAQ)**

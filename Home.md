@@ -54,5 +54,6 @@
 | **[Radios & Transmitters](Radios-&-Transmitters)** | Multi-user frequencies, analog filters, and directional transmitters. |
 | **[Recordings & Cassettes](Audio-Recordings-&-Cassettes)** | Direct Opus streaming, `.dv` format, item persistence, and slicing. |
 | **[DSP Voice Filters](DSP-Voice-Filters)** | Real-time PCM filters, built-in catalog, and custom filter creation. |
-| **[Developer API Guide](Developer-API)** | Maven/Gradle setup, service locator, and Bukkit event listeners. |
+| **[Developer API Guide](Developer-API)** | JitPack and GitHub Packages setup, service locator, and dependency guide. |
+| **[Events & Hooks Reference](Events-&-Hooks)** | Complete catalog of 26 custom Bukkit events with code examples. |
 | **[Troubleshooting & FAQ](Troubleshooting-&-FAQ)** | Common configuration pitfalls, audio fixes, and networking tips. |

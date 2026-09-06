@@ -6,26 +6,114 @@ DreamVoice exposes a comprehensive API allowing external plugins, minigames, and
 
 ## Dependency Setup
 
-### Gradle (`build.gradle.kts`)
+DreamVoice API is published to both **JitPack** and **GitHub Packages**. You can choose whichever repository fits your project's build pipeline.
+
+### Option A: JitPack (Recommended for Open-Source)
+
+JitPack allows building and consuming any public release tag directly from GitHub without needing personal access tokens.
+
+#### Gradle Kotlin DSL (`build.gradle.kts`)
 ```kotlin
 repositories {
     mavenCentral()
+    maven("https://jitpack.io")
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
 dependencies {
-    compileOnly("fr.dreamin:dreamvoice-api:1.1.1")
+    compileOnly("com.github.Dreamin-MC.DreamVoice:api:1.1.2")
 }
 ```
 
-### Maven (`pom.xml`)
+#### Gradle Groovy (`build.gradle`)
+```groovy
+repositories {
+    mavenCentral()
+    maven { url = "https://jitpack.io" }
+    maven { url = "https://repo.papermc.io/repository/maven-public/" }
+}
+
+dependencies {
+    compileOnly "com.github.Dreamin-MC.DreamVoice:api:1.1.2"
+}
+```
+
+#### Maven (`pom.xml`)
 ```xml
-<dependency>
-    <groupId>fr.dreamin</groupId>
-    <artifactId>dreamvoice-api</artifactId>
-    <version>1.1.1</version>
-    <scope>provided</scope>
-</dependency>
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+    <repository>
+        <id>papermc</id>
+        <url>https://repo.papermc.io/repository/maven-public/</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.Dreamin-MC.DreamVoice</groupId>
+        <artifactId>api</artifactId>
+        <version>1.1.2</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
+---
+
+### Option B: GitHub Packages
+
+If your infrastructure relies on GitHub Packages, authenticate using your GitHub username and a Personal Access Token (`GITHUB_TOKEN` with `read:packages` scope).
+
+#### Gradle Kotlin DSL (`build.gradle.kts`)
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://maven.pkg.github.com/Dreamin-MC/DreamVoice") {
+        credentials {
+            username = System.getenv("GITHUB_ACTOR") ?: project.findProperty("gpr.user") as String? ?: ""
+            password = System.getenv("GITHUB_TOKEN") ?: project.findProperty("gpr.token") as String? ?: ""
+        }
+    }
+    maven("https://repo.papermc.io/repository/maven-public/")
+}
+
+dependencies {
+    compileOnly("fr.dreamin:dreamvoice-api:1.1.2")
+}
+```
+
+#### Maven (`pom.xml`)
+Add server credentials in your `~/.m2/settings.xml`:
+```xml
+<servers>
+    <server>
+        <id>github-dreamvoice</id>
+        <username>${env.GITHUB_ACTOR}</username>
+        <password>${env.GITHUB_TOKEN}</password>
+    </server>
+</servers>
+```
+
+Then configure the repository in `pom.xml`:
+```xml
+<repositories>
+    <repository>
+        <id>github-dreamvoice</id>
+        <url>https://maven.pkg.github.com/Dreamin-MC/DreamVoice</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>fr.dreamin</groupId>
+        <artifactId>dreamvoice-api</artifactId>
+        <version>1.1.2</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
 ```
 
 ---
@@ -57,6 +145,11 @@ public class MyVoiceExtension {
 }
 ```
 
+If your project utilizes the **DreamAPI** framework, you can alternatively retrieve services via:
+```java
+VoiceSpeakerService speakers = DreamAPI.getAPI().getService(VoiceSpeakerService.class);
+```
+
 ---
 
 ## Registered Services Registry
@@ -75,28 +168,8 @@ public class MyVoiceExtension {
 
 ---
 
-## Listening to Voice Events
+## Event Interception
 
-DreamVoice fires custom Bukkit events that plugins can intercept:
+DreamVoice provides 26 custom Bukkit events allowing plugins to intercept, cancel, or modify actions (such as restricting speakers, requiring walkie-talkie items, modifying cassette NBT, or bypassing wall occlusion).
 
-```java
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import fr.dreamin.dreamvoice.api.player.event.PlayerJoinVoiceEvent;
-import fr.dreamin.dreamvoice.api.player.event.PlayerLeaveVoiceEvent;
-
-public class VoiceConnectionListener implements Listener {
-
-    @EventHandler
-    public void onVoiceJoin(PlayerJoinVoiceEvent event) {
-        Player player = event.getPlayer();
-        player.sendMessage("§aVoice connected! Wall acoustics are active.");
-    }
-
-    @EventHandler
-    public void onVoiceLeave(PlayerLeaveVoiceEvent event) {
-        Player player = event.getPlayer();
-        // Clean up active radio or wiretaps if needed
-    }
-}
-```
+For the full event reference, class list, and implementation tutorials, see the **[Events & Hooks Reference](Events-&-Hooks)** page.
