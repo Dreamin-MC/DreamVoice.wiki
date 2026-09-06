@@ -1,52 +1,84 @@
 # DSP Voice Filters
 
-The **Voice Filter** module provides real-time Digital Signal Processing (DSP) over 16-bit 48kHz PCM audio samples, modifying player voices on the fly.
+The **DSP Voice Filters** module provides real-time Digital Signal Processing (DSP) applied to 16-bit 48kHz mono PCM audio before packet encoding.
 
 ---
 
-## Built-In Filters
+## Built-In Filter Catalog
 
-| Filter ID | Name | Audio Characteristic |
-|---|---|---|
-| `disguise` | **Voice Anonymizer** | Spectral scrambling, amplitude modulation, and non-linear saturation that makes the voice unrecognizable while retaining intelligibility. |
-| `robot` | **Robot Vocoder** | 50Hz metallic ring-modulation. |
-| `phone` | **Radio / Telephone** | Band-pass frequency cut (300Hz - 3400Hz) with analog warmth. |
-| `pitch_high` | **High Pitch** | Upward frequency resampler (+6 semitones). |
-| `pitch_low` | **Low Pitch** | Downward frequency resampler (-6 semitones). |
-| `whisper` | **Whisper** | High-pass breathing emphasis with suppressed fundamental frequencies. |
-| `reverse` | **Spectral Inversion** | Reverses time blocks of PCM data. |
+| Filter ID | Effect Description | Acoustic Processing |
+| :--- | :--- | :--- |
+| `disguise` | Pitch shifts and modulates formants to obscure identity while remaining intelligible. | Granular pitch shift + subtle ring modulation. |
+| `robot` | Synthesizes a vocoder robotic monotone. | Fast Fourier Transform (FFT) pitch quantization. |
+| `phone` | Simulates an analog telephone or walkie-talkie speaker. | Band-pass filter (300 Hz - 3400 Hz) with soft clipping. |
+| `pitch_high`| Raises pitch by 4 semitones (helium effect). | Time-domain pitch shifting. |
+| `pitch_low` | Lowers pitch by 4 semitones (deep demonic voice). | Time-domain pitch shifting. |
+| `whisper` | Low-pass filter removing breathiness and vocal transients. | 1.2 kHz low-pass filter with noise gate. |
+| `reverse` | Reverses audio samples within small time windows for cryptic speech. | Circular buffer reversal. |
 
 ---
 
-## Custom Filter Implementation
+## In-Game Commands
 
-You can implement custom audio filters by implementing the `VoiceFilter` interface:
+| Command | Permission | Description |
+| :--- | :--- | :--- |
+| `/voice filter list` | `dreamvoice.voice.filter` | Lists all registered DSP voice filters. |
+| `/voice filter add <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Applies a voice filter to target player. |
+| `/voice filter remove <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Removes a filter from target player. |
+| `/voice filter clear [player]` | `dreamvoice.voice.filter.apply` | Clears all active filters from target player. |
 
+---
+
+## Java API & Integration
+
+### Service Retrieval
 ```java
-public final class MegaphoneFilter implements VoiceFilter {
+import fr.dreamin.dreamvoice.api.filter.service.VoiceFilterService;
+import fr.dreamin.dreamvoice.api.filter.model.VoiceFilter;
+import org.bukkit.Bukkit;
 
-  @Override
-  public @NotNull String getId() {
-    return "megaphone";
-  }
-
-  @Override
-  public short[] process(final short[] pcm) {
-    short[] output = new short[pcm.length];
-    for (int i = 0; i < pcm.length; i++) {
-      double sample = pcm[i] / 32768.0;
-      // Soft saturation distortion
-      sample = Math.tanh(sample * 1.8);
-      output[i] = (short) (sample * 32767.0);
-    }
-    return output;
-  }
-}
+VoiceFilterService filterService = Bukkit.getServicesManager().load(VoiceFilterService.class);
 ```
 
-Register the custom filter:
+### Applying & Removing Filters
+```java
+// Apply disguise filter when wearing a stealth mask:
+filterService.addFilter(player.getUniqueId(), "disguise");
+
+// Remove filter when mask is unequipped:
+filterService.removeFilter(player.getUniqueId(), "disguise");
+
+// Clear all active filters:
+filterService.clearFilters(player.getUniqueId());
+```
+
+### Creating Custom DSP Filters
+Implement the `VoiceFilter` interface and register it:
 
 ```java
-VoiceFilterService filterService = DreamVoice.getService(VoiceFilterService.class);
+public class MegaphoneFilter implements VoiceFilter {
+    @Override
+    public String getId() {
+        return "megaphone";
+    }
+
+    @Override
+    public int getPriority() {
+        return 100;
+    }
+
+    @Override
+    public short[] process(UUID playerUuid, short[] samples) {
+        short[] output = new short[samples.length];
+        for (int i = 0; i < samples.length; i++) {
+            // Apply slight distortion and gain boost:
+            int boosted = (int) (samples[i] * 1.5f);
+            output[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, boosted));
+        }
+        return output;
+    }
+}
+
+// Register into DreamVoice:
 filterService.registerFilter(new MegaphoneFilter());
 ```

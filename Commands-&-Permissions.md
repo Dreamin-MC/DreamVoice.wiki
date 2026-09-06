@@ -1,107 +1,129 @@
-# Complete Command Reference
+# Commands & Permissions Reference
 
-This page provides the full list of in-game commands, arguments, and required permissions available in **DreamVoice**.
+This page provides the complete reference of all in-game commands, arguments, and permission nodes available in DreamVoice.
 
----
-
-## `/dreamvoice` (alias: `/dv`)
-Central administration, live module status, and persistence management.
-
-| Command | Permission | Description |
-|---|---|---|
-| `/dv status` | `dreamvoice.admin` | Shows global status and active counts across all modules |
-| `/dv save [all|speakers|wiretaps|projections|radios|transmitters]` | `dreamvoice.admin.save` | Saves persistent data modules to disk |
-| `/dv load [all|speakers|wiretaps|projections|radios|transmitters]` | `dreamvoice.admin.load` | Reloads persistent data modules from disk |
-| `/dv reload [all|config|data|<module>]` | `dreamvoice.admin.reload` | Reloads configuration, saved data, or both live |
+> [!NOTE]
+> Argument syntax convention: `<required>` denotes a mandatory parameter, `[optional]` denotes an optional parameter, and `[option1|option2]` denotes a choice. In the tables below, pipe characters are escaped (`\|`) to maintain table formatting.
 
 ---
 
-## `/voicewall`
-Manages wall voice occlusion, acoustic diffraction, and visual debugging.
+## Core & Administration (`/dreamvoice` or `/dv`)
 
-| Command | Permission | Description |
-|---|---|---|
-| `/voicewall info` | `dreamvoice.wall.manage` | Displays VoiceWall status, active mode, max distance, and diffraction settings |
-| `/voicewall toggle` | `dreamvoice.wall.manage` | Enables or disables the VoiceWall system globally |
-| `/voicewall mode <strict|realistic|off>` | `dreamvoice.wall.manage` | Changes wall occlusion mode (`strict`, `realistic`, `off`) |
-| `/voicewall airdamping <true|false>` | `dreamvoice.wall.manage` | Toggles high-frequency distance air absorption |
-| `/voicewall debug [player]` | `dreamvoice.wall.manage` | Toggles particle raycast visualization and real-time Action Bar audio diagnostics |
+Central management command for global status, data persistence, and configuration reloading.
 
----
-
-## `/speaker`
-Manages 3D locational speakers, entity attachment, audio files, and recordings.
-
-| Command | Permission | Description |
-|---|---|---|
-| `/speaker add <name> [range]` | `dreamvoice.speaker.manage` | Creates a 3D speaker at current coordinates (alias: `create`) |
-| `/speaker remove <name|all>` | `dreamvoice.speaker.manage` | Deletes a speaker or all active speakers (alias: `delete`) |
-| `/speaker list` | `dreamvoice.speaker.use` | Lists all active speakers with range, mode, and position |
-| `/speaker info <name|all>` | `dreamvoice.speaker.manage` | Displays speaker details (attached entity, mode, allowed speakers) |
-| `/speaker mode <name|all> <global|restricted>` | `dreamvoice.speaker.manage` | Sets speaking access mode |
-| `/speaker link <name|all> <player>` | `dreamvoice.speaker.manage` | Authorizes a player on restricted speakers |
-| `/speaker unlink <name|all> <player>` | `dreamvoice.speaker.manage` | Revokes speaking authorization from a player |
-| `/speaker play record <name|all> <recordId> [loop]` | `dreamvoice.speaker.manage` | Plays a voice recording through speaker(s) with optional loop |
-| `/speaker play file <name|all> <fileName> [loop]` | `dreamvoice.speaker.manage` | Plays a local audio file from `sounds/` |
-| `/speaker play url <name|all> <url> [loop]` | `dreamvoice.speaker.manage` | Streams an online audio URL |
-| `/speaker stop <name|all>` | `dreamvoice.speaker.manage` | Stops playback immediately |
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/dv status` | `dreamvoice.admin` | Op | Displays runtime status and active entity counts across all modules. |
+| `/dv save [all\|speakers\|wiretaps\|projections\|radios\|transmitters]` | `dreamvoice.admin.save` | Op | Persists runtime data to disk immediately. Defaults to `all`. |
+| `/dv load [all\|speakers\|wiretaps\|projections\|radios\|transmitters]` | `dreamvoice.admin.load` | Op | Reloads saved data files from disk into memory. Defaults to `all`. |
+| `/dv reload [all\|config\|data\|<module>]` | `dreamvoice.admin.reload` | Op | Reloads `config.json`, persisted data files, or both dynamically. |
 
 ---
 
-## `/projection`
-Manages directional voice projections and body anchors.
+## VoiceWall Acoustic Engine (`/voicewall`)
 
-| Command | Permission | Description |
-|---|---|---|
-| `/projection create <name> [range]` | `dreamvoice.projection.manage` | Creates a projection anchor at current coordinates |
-| `/projection remove <name>` | `dreamvoice.projection.manage` | Removes a projection anchor |
-| `/projection list` | `dreamvoice.projection.use` | Lists all active projections |
-| `/projection info <name>` | `dreamvoice.projection.manage` | Displays projection parameters and listeners |
-| `/projection filter <name> <filterId|none>` | `dreamvoice.projection.manage` | Applies a DSP voice filter (e.g. `disguise`, `robot`, `phone`) |
-| `/projection emit-player <name> <true|false>` | `dreamvoice.projection.manage` | Toggles whether projected voice also plays from the player's physical body |
-| `/projection hear-environment <name> <true|false>` | `dreamvoice.projection.manage` | Toggles whether owner hears audio around the remote anchor |
+Controls real-time acoustic sound occlusion, aperture diffraction, and visual raycast diagnostics.
 
----
-
-## `/wiretap`
-Manages covert listening bugs and surveillance.
-
-| Command | Permission | Description |
-|---|---|---|
-| `/wiretap place <name> [range]` | `dreamvoice.wiretap.manage` | Plants a listening bug at current position |
-| `/wiretap remove <name>` | `dreamvoice.wiretap.manage` | Removes a wiretap |
-| `/wiretap list` | `dreamvoice.wiretap.use` | Lists active wiretaps and eavesdropping listeners |
-| `/wiretap info <name>` | `dreamvoice.wiretap.manage` | Displays wiretap status, range, filter, and recording state |
-| `/wiretap listen <name>` | `dreamvoice.wiretap.listen` | Toggles eavesdropping on a wiretap |
-| `/wiretap filter <name> <filterId|none>` | `dreamvoice.wiretap.manage` | Sets a DSP filter on wiretap audio |
-| `/wiretap record start <name>` | `dreamvoice.wiretap.record` | Starts recording wiretap audio to memory |
-| `/wiretap record stop <name> [giveCassette]` | `dreamvoice.wiretap.record` | Stops recording and optionally produces a physical Cassette item |
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/voicewall toggle` | `dreamvoice.voicewall.admin` | Op | Globally enables or disables the VoiceWall occlusion engine. |
+| `/voicewall mode <strict\|realistic\|off>` | `dreamvoice.voicewall.admin` | Op | Switches acoustic calculation mode (`strict` for 100% cutoff, `realistic` for attenuation). |
+| `/voicewall airdamping <true\|false>` | `dreamvoice.voicewall.admin` | Op | Toggles high-frequency distance air absorption. |
+| `/voicewall debug` | `dreamvoice.voicewall.debug` | Op | Toggles visual particle raycasting and Action Bar diagnostics for the executing player. |
+| `/voicewall debug <player>` | `dreamvoice.voicewall.debug.others` | Op | Toggles visual particle raycasting and Action Bar diagnostics for a target player. |
 
 ---
 
-## `/radio` & `/transmitter`
-Long-range communications and walkie-talkies.
+## 3D Spatial Speakers (`/speaker`)
 
-| Command | Permission | Description |
-|---|---|---|
-| `/radio create <name> [frequency]` | `dreamvoice.radio.manage` | Creates a radio channel |
-| `/radio remove <name>` | `dreamvoice.radio.manage` | Removes a radio channel |
-| `/radio list` | `dreamvoice.radio.use` | Lists radio channels and frequencies |
-| `/radio info <name>` | `dreamvoice.radio.manage` | Displays channel frequency, members, and filter |
-| `/radio filter <name> <filterId|none>` | `dreamvoice.radio.manage` | Sets a DSP audio filter on the radio frequency |
-| `/radio join <name>` | `dreamvoice.radio.use` | Joins a radio frequency |
-| `/radio leave <name>` | `dreamvoice.radio.use` | Leaves a radio frequency |
+Manages positional locational speakers, audio broadcasts, and player voice relays.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/speaker create <name> [distance] [mode]` | `dreamvoice.speaker.create` | Op | Creates a speaker at your current location. Default distance: `16.0`, mode: `PUBLIC`. |
+| `/speaker remove <name\|all>` | `dreamvoice.speaker.remove` | Op | Deletes a speaker by name, or removes all speakers with `all`. |
+| `/speaker list` | `dreamvoice.speaker.list` | Op | Lists all active speakers with their coordinates, modes, and linked players. |
+| `/speaker tp <name>` | `dreamvoice.speaker.tp` | Op | Teleports you to the exact coordinates of a speaker. |
+| `/speaker mode <name\|all> <public\|restricted\|private\|closed>` | `dreamvoice.speaker.mode` | Op | Sets speaker access mode. |
+| `/speaker distance <name\|all> <distance>` | `dreamvoice.speaker.distance` | Op | Adjusts the audible range in blocks (e.g., `24.0`). |
+| `/speaker attach <name> [player\|entity]` | `dreamvoice.speaker.attach` | Op | Attaches a speaker to a target entity or yourself to move dynamically. |
+| `/speaker detach <name>` | `dreamvoice.speaker.detach` | Op | Detaches a speaker from its entity and locks its current position. |
+| `/speaker link <name\|all> [player]` | `dreamvoice.speaker.link` | Op | Links a player's microphone to broadcast through the speaker. |
+| `/speaker unlink <name\|all> [player]` | `dreamvoice.speaker.unlink` | Op | Unlinks a player from broadcasting through the speaker. |
+| `/speaker play <name\|all> <recording_name\|file.wav\|url>` | `dreamvoice.speaker.play` | Op | Plays an audio recording, local sound file, or web URL. |
+| `/speaker playloop <name\|all> <recording_name\|file.wav\|url>` | `dreamvoice.speaker.play` | Op | Plays an audio source in an infinite loop. |
+| `/speaker stop <name\|all>` | `dreamvoice.speaker.stop` | Op | Immediately stops any active audio playback on target speaker(s). |
 
 ---
 
-## `/record`
-Manages audio recordings and interactive cassette items.
+## Voice Projections (`/projection`)
 
-| Command | Permission | Description |
-|---|---|---|
-| `/record start` | `dreamvoice.record.manage` | Starts recording your voice |
-| `/record stop` | `dreamvoice.record.manage` | Stops recording and produces an interactive Cassette |
-| `/record slice <recordId> <startSec> <durationSec>` | `dreamvoice.record.manage` | Extracts an exact audio segment into a new cassette |
-| `/record slice-last <recordId> <durationSec>` | `dreamvoice.record.manage` | Extracts the last N seconds of a recording |
-| `/record url <title> <url>` | `dreamvoice.record.manage` | Converts an audio URL into a playable cassette |
-| `/record file <title> <fileName>` | `dreamvoice.record.manage` | Converts a local sound file into a cassette |
+Controls voice projection points and remote body anchors.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/projection create <name> [target]` | `dreamvoice.projection.create` | Op | Creates a static voice projection anchor at your current position or target. |
+| `/projection attach <name> <target>` | `dreamvoice.projection.attach` | Op | Attaches a projection anchor dynamically to an entity or player. |
+| `/projection remove <name>` | `dreamvoice.projection.remove` | Op | Removes an existing projection anchor. |
+| `/projection list` | `dreamvoice.projection.list` | Op | Lists active voice projections and their configuration. |
+| `/projection emit <name> <true\|false>` | `dreamvoice.projection.edit` | Op | Controls whether the player's microphone is emitted from the anchor. |
+| `/projection hear <name> <true\|false>` | `dreamvoice.projection.edit` | Op | Controls whether the player hears audio from the anchor's surroundings. |
+
+---
+
+## Wiretaps & Surveillance (`/wiretap`)
+
+Controls hidden listening bugs and surveillance subscriptions.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/wiretap create <name> [distance]` | `dreamvoice.wiretap.create` | Op | Places a static listening bug at your current location. Default distance: `12.0`. |
+| `/wiretap attach <name> <target>` | `dreamvoice.wiretap.attach` | Op | Dissimulates a mobile bug onto a target entity or player. |
+| `/wiretap remove <name>` | `dreamvoice.wiretap.remove` | Op | Deletes a listening bug by name. |
+| `/wiretap list` | `dreamvoice.wiretap.list` | Op | Lists all active wiretaps and currently subscribed listeners. |
+| `/wiretap listen <name>` | `dreamvoice.wiretap.listen` | Op | Toggles live audio eavesdropping on a wiretap bug. |
+| `/wiretap record <name>` | `dreamvoice.wiretap.record` | Op | Starts/stops recording live audio from the wiretap onto a physical cassette item. |
+
+---
+
+## Radios & Walkie-Talkies (`/radio` & `/transmitter`)
+
+Manages frequency channels, handheld walkie-talkies, and directional transmitters.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/radio join <channel>` | `dreamvoice.radio.use` | Everyone | Tunes into a radio frequency channel (e.g., `145.5`). |
+| `/radio leave` | `dreamvoice.radio.use` | Everyone | Disconnects from the current radio frequency channel. |
+| `/radio list` | `dreamvoice.radio.list` | Everyone | Lists all active radio frequency channels and listener counts. |
+| `/radio remove <channel>` | `dreamvoice.radio.admin` | Op | Closes and deletes a radio frequency channel. |
+| `/transmitter toggle` | `dreamvoice.transmitter.use` | Op | Toggles transmitter mode on or off for yourself. |
+| `/transmitter add <receiver_name> [distance]` | `dreamvoice.transmitter.edit` | Op | Adds a player receiver to your direct transmission list. |
+| `/transmitter remove <receiver_name>` | `dreamvoice.transmitter.edit` | Op | Removes a player receiver from your transmission list. |
+
+---
+
+## Recordings & Cassettes (`/record`)
+
+Controls voice recording capture, playback, and physical item manipulation.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/record start <name>` | `dreamvoice.record.manage` | Op | Starts a live voice recording session under the given name. |
+| `/record stop <name>` | `dreamvoice.record.manage` | Op | Stops an active recording session and saves the `.dv` file. |
+| `/record cassette <name>` | `dreamvoice.record.cassette` | Op | Gives the executor a physical, playable Cassette item linked to the recording. |
+| `/record play <name>` | `dreamvoice.record.play` | Op | Plays a recording directly to your own headphones. |
+| `/record slice <source_name> <new_name> <offset_ms> <duration_ms>` | `dreamvoice.record.slice` | Op | Slices a specific segment from a recording into a new recording. |
+| `/record slice-last <source_name> <new_name> <duration_seconds>` | `dreamvoice.record.slice` | Op | Extracts the final N seconds from an active or saved recording. |
+
+---
+
+## DSP Voice Filters (`/voice`)
+
+Controls real-time voice filtering and audio effects.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/voice filter list` | `dreamvoice.voice.filter` | Everyone | Lists all registered DSP voice filters. |
+| `/voice filter add <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Op | Applies a DSP voice filter to yourself or a target player. |
+| `/voice filter remove <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Op | Removes a specific filter from yourself or a target player. |
+| `/voice filter clear [player]` | `dreamvoice.voice.filter.apply` | Op | Clears all active filters from yourself or a target player. |

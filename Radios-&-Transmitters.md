@@ -1,30 +1,67 @@
 # Radios & Transmitters
 
-The **Radio & Transmitter** modules enable long-range communications, walkie-talkie networks, and point-to-point emergency links.
+The **Radios & Transmitters** module provides multi-channel frequency communication (walkie-talkies) with analog audio DSP filtering, push-to-talk mic clicks, and point-to-point directional transmitters.
 
 ---
 
-## Key Features
+## System Capabilities
 
-* **Frequency Channels**: Multiple players can join a frequency (e.g. `102.5 MHz`) to speak with each other across infinite distance.
-* **Integrated Walkie-Talkie Filter**: Automatically applies analog telephone/radio band-pass filters (`300Hz - 3400Hz`) with subtle saturation.
-* **Audio Mic Clicks**: Simulates realistic push-to-talk mic clicks when opening and closing radio transmissions.
-* **Distance Transmitters**: Point-to-point locational relays with custom broadcast ranges.
+### 1. Frequency Channels
+* Infinite range communication on specified frequency names (e.g., `145.5`, `police`, `ops`).
+* Any player tuned into the channel hears transmissions regardless of world coordinates.
+
+### 2. Analog Walkie-Talkie Filter & Sound Effects
+* Transmissions over radio automatically pass through an analog band-pass filter (300 Hz - 3400 Hz), delivering authentic communication audio.
+* Push-to-talk (PTT) start and end mic-click sound effects play when speaking and releasing.
+
+### 3. Directional Transmitters
+* Transmitters broadcast speech to specific receiver lists with optional range restrictions.
+* Useful for intercoms, megaphone megaphones, or team squad radios.
 
 ---
 
-## Java API Usage
+## In-Game Commands
 
+| Command | Permission | Description |
+| :--- | :--- | :--- |
+| `/radio join <channel>` | `dreamvoice.radio.use` | Tunes into a frequency channel. |
+| `/radio leave` | `dreamvoice.radio.use` | Disconnects from active frequency channel. |
+| `/radio list` | `dreamvoice.radio.list` | Lists all active radio frequency channels. |
+| `/radio remove <channel>` | `dreamvoice.radio.admin` | Deletes a radio frequency channel. |
+| `/transmitter toggle` | `dreamvoice.transmitter.use` | Toggles transmitter mode on or off. |
+| `/transmitter add <player> [dist]` | `dreamvoice.transmitter.edit` | Adds a player to direct transmission list. |
+| `/transmitter remove <player>` | `dreamvoice.transmitter.edit` | Removes a player from transmission list. |
+
+---
+
+## Java API & Integration
+
+### Service Retrieval
 ```java
-VoiceRadioService radioService = DreamVoice.getService(VoiceRadioService.class);
+import fr.dreamin.dreamvoice.api.radio.service.VoiceRadioService;
+import fr.dreamin.dreamvoice.api.radio.model.RadioChannel;
+import fr.dreamin.dreamvoice.api.transmitter.service.VoiceTransmitterService;
+import org.bukkit.Bukkit;
 
-// Create a radio frequency channel:
-VoiceRadio radio = radioService.createRadio("security_channel", 145.5);
+VoiceRadioService radioService = Bukkit.getServicesManager().load(VoiceRadioService.class);
+VoiceTransmitterService transmitterService = Bukkit.getServicesManager().load(VoiceTransmitterService.class);
+```
 
-// Add players to frequency:
-radio.addMember(officer1.getUniqueId());
-radio.addMember(officer2.getUniqueId());
+### Tuning Players Programmatically
+```java
+// Ensure channel exists and tune player in:
+RadioChannel channel = radioService.getOrCreateChannel("145.5");
+radioService.joinChannel(player.getUniqueId(), "145.5");
 
-// Set custom radio filter:
-radio.setFilterId("phone");
+// Disconnect player:
+radioService.leaveChannel(player.getUniqueId());
+```
+
+### Transmitter Management
+```java
+// Enable transmitter mode on an officer:
+transmitterService.createTransmitter(officerPlayer);
+
+// Add receiver:
+transmitterService.addReceiver(officerPlayer, targetPlayer, 32.0f);
 ```

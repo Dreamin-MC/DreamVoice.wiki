@@ -1,11 +1,18 @@
-### [DreamVoice Wiki](Home)
+### DreamVoice Documentation
 
 * **[Home](Home)**
 * **[Commands & Permissions](Commands-&-Permissions)**
+* **[Configuration Guide](Configuration-Guide)**
+
+### Modules
 * **[VoiceWall Acoustic Engine](VoiceWall-Acoustic-Engine)**
 * **[3D Spatial Speakers](3D-Spatial-Speakers)**
 * **[Voice Projections](Voice-Projections)**
-* **[Wiretaps & Listening Bugs](Wiretaps-&-Bugs)**
+* **[Wiretaps & Surveillance](Wiretaps-&-Bugs)**
 * **[Radios & Transmitters](Radios-&-Transmitters)**
 * **[Recordings & Cassettes](Audio-Recordings-&-Cassettes)**
 * **[DSP Voice Filters](DSP-Voice-Filters)**
+
+### Developer & Support
+* **[Developer API Guide](Developer-API)**
+* **[Troubleshooting & FAQ](Troubleshooting-&-FAQ)**

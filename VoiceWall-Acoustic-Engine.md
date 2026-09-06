@@ -1,100 +1,98 @@
 # VoiceWall Acoustic Engine
 
-The **VoiceWall** module is a real-time spatial acoustic engine. It computes sound occlusion through solid blocks, diffraction around obstacles and doorways, distance air absorption, and live visual diagnostics.
+The **VoiceWall Acoustic Engine** calculates realistic sound occlusion, material attenuation, and aperture diffraction in real time between speaking and listening players.
 
 ---
 
-## Occlusion Modes
+## Acoustic Physics & Raycasting
 
-Configured via `config.json` or `/voicewall mode <mode>`:
+When a player speaks, DreamVoice evaluates the acoustic path between the speaker's vocal tract and the listener's ears:
 
-| Mode | Behavior | Recommended For |
-|---|---|---|
-| `STRICT_BLOCK` | **100% Soundproof Walls**. If a solid wall separates players without an open air pathway/doorway, sound is fully cut off (0 volume). If an opening exists, sound is attenuated via diffraction. | Investigation minigames (Danganronpa, Murder Mystery), private rooms, prison cells |
-| `REALISTIC` | **Material Attenuation**. Sound is gradually muffled based on block thickness and material properties (glass, wood, stone, metal). | Realistic survival, immersive roleplay servers |
-| `OFF` | **Disabled**. Vanilla Simple Voice Chat behavior (no wall calculations). | Debugging and testing |
+```text
+Speaker (Mouth) ───[ Raycast Line-of-Sight ]───> Listener (Ears)
+                          │
+                   (Solid Wall Encountered)
+                          │
+                          ├──> Tier 1: Material Attenuation (dB accumulation)
+                          └──> Tier 2: Aperture Diffraction (bypassing doors/windows)
+```
+
+### 1. Direct Line-of-Sight (LOS)
+The engine casts precise spatial rays between head positions. If blocks intersect the path:
+* In `REALISTIC` mode: The attenuation of each block is accumulated based on material categories and thickness.
+* In `STRICT_BLOCK` mode: Any solid block instantly marks direct path as soundproof, handing over to diffraction.
+
+### 2. Aperture Diffraction
+If direct line of sight is obstructed, the diffraction system casts secondary lateral rays to find adjacent openings (such as open or closed doors, windows, and corridors).
+* Sound bends around the obstacle with an attenuation penalty (`doorLoss` or `openAirLoss`).
+* If a valid diffraction path is found within `maxPathDistance`, the listener hears the audio realistically emanating from the aperture direction.
+
+### 3. Atmospheric Air Damping
+Over longer distances, air absorbs high-frequency sound energy faster than low-frequency rumble. When `enableAirDamping` is active, distant audio sounds naturally warmer and muffled rather than simply quieter.
 
 ---
 
-## Configuration (`config.json`)
+## In-Game Visual Debugger
 
-```json
-{
-  "distance": 16.0,
-  "voiceWall": {
-    "enabled": true,
-    "distance": 16.0,
-    "mode": "REALISTIC",
-    "airDamping": true,
-    "globalMultiplier": 1.0,
-    "defaultAttenuation": 15.0,
-    "categories": {
-      "glass": 6.0,
-      "wood": 10.0,
-      "foliage": 3.0,
-      "earth": 8.0,
-      "wool": 18.0,
-      "water": 20.0,
-      "stone": 25.0,
-      "metal": 35.0
-    },
-    "overrides": {
-      "BEDROCK": 100.0,
-      "BARRIER": 100.0,
-      "IRON_DOOR": 30.0,
-      "IRON_TRAPDOOR": 25.0,
-      "OAK_DOOR": 10.0
-    },
-    "diffraction": {
-      "enabled": true,
-      "maxBypassWidth": 2.5,
-      "maxBypassHeight": 2.5,
-      "maxPathDistance": 14.0,
-      "diffractionLossDb": 4.0,
-      "lossPerMeter": 1.2
-    }
-  }
+Administrators and developers can inspect the acoustic engine in real time using `/voicewall debug`.
+
+### Particle Visualization
+* **Green Particles**: Clear line of sight; sound passes unobstructed through air.
+* **Yellow Particles**: Diffracted acoustic path bending through a door, window, or corridor.
+* **Red Particles**: Obstructed ray hitting an impassable solid block or soundproof threshold.
+
+### Action Bar Diagnostics HUD
+When speaking or listening with debug active, the Action Bar displays:
+```text
+VoiceWall | -6.0dB (50%) | [HEARD]
+```
+* **Loss in dB**: Total calculated acoustic attenuation along the best path.
+* **Volume Percentage**: Linear multiplier applied to the Opus audio packet.
+* **Status Flag**: `[HEARD]` if audible, or `[SILENT]` if blocked by the soundproof threshold.
+
+---
+
+## Java API & Integration
+
+### Service Retrieval
+Obtain the `VoiceWallService` instance via Bukkit's `ServicesManager` or `DreamAPI`:
+
+```java
+import fr.dreamin.dreamvoice.api.wall.service.VoiceWallService;
+import fr.dreamin.dreamvoice.api.wall.model.VoiceWallMode;
+import org.bukkit.Bukkit;
+
+// Standard Bukkit retrieval:
+VoiceWallService voiceWall = Bukkit.getServicesManager().load(VoiceWallService.class);
+
+// Or via DreamAPI:
+// VoiceWallService voiceWall = DreamAPI.getAPI().getService(VoiceWallService.class);
+```
+
+### Dynamic Mode Switching
+Toggle the acoustic mode during minigame phase transitions:
+
+```java
+// Switch to 100% soundproof investigation mode when trial starts:
+voiceWall.setMode(VoiceWallMode.STRICT_BLOCK);
+
+// Enable high-frequency air damping:
+voiceWall.setAirDampingEnabled(true);
+```
+
+### Enabling Debug HUD Programmatically
+Enable acoustic diagnostics for a moderator or tester:
+
+```java
+Player player = Bukkit.getPlayer("Admin");
+if (player != null) {
+    voiceWall.setDebugPlayer(player.getUniqueId(), true);
 }
 ```
 
-### Key Properties
-
-* `voiceWall.distance`: Maximum acoustic voice distance in blocks (falls back to root `distance` if omitted).
-* `categories`: Automatic material categories based on block properties (eliminates configuring hundreds of individual IDs).
-* `overrides`: High-priority explicit block overrides (e.g. Bedrock = 100.0 dB for complete soundproofing).
-* `diffraction`: Acoustic aperture pathfinding. Sound finding an open door or corner is attenuated by `diffractionLossDb + (extraDistance * lossPerMeter)`.
-* `airDamping`: Progressive high-frequency roll-off across distances greater than 5 meters.
-
----
-
-## Real-Time Visual Debug (`/voicewall debug`)
-
-Running `/voicewall debug [player]` activates:
-1. **Particle Trails**: Shows exact raycast trajectories between players:
-   * **Green**: Direct line-of-sight in open air.
-   * **Yellow**: Diffracted sound bending around corners or through open doors.
-   * **Red**: Occluded / attenuated through solid obstacles.
-2. **Action Bar HUD**: Displays real-time audio statistics:
-   * **Target Player**: Name of the closest player within voice range.
-   * **State & dB Loss**: Direct (`0.0 dB`), Diffracted (`-6.0 dB`), Attenuated, or Blocked.
-   * **RMS Levels**: Raw mic signal strength vs post-DSP output and audibility indicator (`[HEARD]` vs `[SILENT]`).
-
----
-
-## Java API Usage
+### Packet Interception
+Developers building custom sound routing can call `processEntitySoundPacket` directly:
 
 ```java
-VoiceWallService wallService = DreamVoice.getService(VoiceWallService.class);
-
-// Check if VoiceWall is active
-boolean enabled = wallService.isEnable();
-
-// Set operating mode
-wallService.setMode(VoiceWallMode.STRICT_BLOCK);
-
-// Toggle air damping
-wallService.setAirDampingEnabled(true);
-
-// Toggle visual debugging for a player
-boolean active = wallService.toggleDebugPlayer(player);
+voiceWall.processEntitySoundPacket(event, vSender, vReceiver, receiverConnection);
 ```
