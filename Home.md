@@ -1,6 +1,6 @@
 # DreamVoice Documentation
 
-**DreamVoice** is a modular voice and acoustics engine designed for **Paper / Purpur 1.21+** and **Simple Voice Chat (SVC) 2.5+**. It extends voice capabilities beyond proximity chat with realistic sound occlusion, physical audio cassettes, spatial speakers, wiretaps, radios, and DSP voice filters.
+**DreamVoice** is a modular voice and acoustics engine designed for **Paper / Purpur 26.1.2+** and **Simple Voice Chat (SVC) 2.6.21+**. It extends voice capabilities beyond proximity chat with realistic sound occlusion, physical audio cassettes, spatial speakers, wiretaps, radios, and DSP voice filters.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ### 1. Requirements
 * Minecraft Server running **Paper**, **Purpur**, or compatible fork (version 26.1.2 or higher).
-* Java 21 or higher.
+* Java 25 or higher.
 * [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (v2.6.21+).
 * Optional: [DreamAPI](https://github.com/Dreamin-MC/DreamAPI) if used in the Dreamin ecosystem.
 
