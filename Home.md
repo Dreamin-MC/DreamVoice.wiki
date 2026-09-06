@@ -20,9 +20,9 @@
 ## Quick Start Guide
 
 ### 1. Requirements
-* Minecraft Server running **Paper**, **Purpur**, or compatible fork (version 1.21 or higher).
+* Minecraft Server running **Paper**, **Purpur**, or compatible fork (version 26.1.2 or higher).
 * Java 21 or higher.
-* [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (v2.5.0+).
+* [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (v2.6.21+).
 * Optional: [DreamAPI](https://github.com/Dreamin-MC/DreamAPI) if used in the Dreamin ecosystem.
 
 ### 2. Installation
