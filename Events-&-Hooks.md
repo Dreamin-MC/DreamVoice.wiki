@@ -55,9 +55,17 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 
 | Event Class | Cancellable | Trigger Point | Description / Parameters |
 | :--- | :--- | :--- | :--- |
-| `VoiceWallOcclusionEvent` | **Yes** | During acoustic raycast | Fired when calculating wall occlusion. Canceling bypasses occlusion (0 dB). `getSender()`, `getReceiver()`, `getLossDb()`, `setLossDb(double)`, `isBlocked()`, `setBlocked(boolean)`. |
+| `VoiceWallOcclusionEvent` | **Yes** | During acoustic raycast | Asynchronous event fired when calculating wall occlusion. Canceling bypasses occlusion (0 dB). `getSender()`, `getReceiver()`, `getLossDb()`, `setLossDb(double)`, `isBlocked()`, `setBlocked(boolean)`. |
 
-### 7. Player & Voice Lifecycle (`fr.dreamin.dreamvoice.api.player.event`, `voice.event`)
+### 7. Speech-to-Text & Keyword Spotting (`fr.dreamin.dreamvoice.api.speech.event`)
+
+| Event Class | Cancellable | Trigger Point | Description / Parameters |
+| :--- | :--- | :--- | :--- |
+| `VoiceKeywordSpokenEvent` | No | Realtime keyword detected | Fired when a player speaks a registered keyword matching Vosk grammar. `getPlayer()`, `getKeyword()`, `getMatchedWord()`, `getConfidence()`. |
+| `TranscriptionStationStartEvent` | **Yes** | Player interacts with station | Fired when an audio cassette is placed on a transcription block. `getPlayer()`, `getBlock()`, `getRecording()`. |
+| `TranscriptionCompleteEvent` | No | Transcription finished | Fired when speech-to-text finishes (local or sidecar). `getRecordingId()`, `getResult()`. |
+
+### 8. Player & Voice Lifecycle (`fr.dreamin.dreamvoice.api.player.event`, `voice.event`)
 
 | Event Class | Cancellable | Trigger Point | Description / Parameters |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +73,7 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `PlayerLeaveVoiceEvent` | No | Player disconnects from SVC | Fired on voice disconnect. `getVPlayer()`. |
 | `PlayerStateChangeEvent` | **Yes** | Voice state change | Fired when mute/deafen/whisper changes. `getOldState()`, `getNewState()`. |
 | `MicrophonePacketEvent` | **Yes** | Raw microphone packet received | Asynchronous event fired per 20ms Opus frame from client. |
-| `EntitySoundPacketEvent`| **Yes** | Positional 3D sound dispatched | Dispatched before playing sound relative to an entity. |
+| `EntitySoundPacketEvent`| **Yes** | Positional 3D sound dispatched | Asynchronous event dispatched before playing sound relative to an entity. |
 
 ---
 

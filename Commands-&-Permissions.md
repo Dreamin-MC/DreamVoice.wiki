@@ -104,7 +104,7 @@ Manages frequency channels, handheld walkie-talkies, and directional transmitter
 
 ## Recordings & Cassettes (`/record`)
 
-Controls voice recording capture, playback, and physical item manipulation.
+Controls voice recording capture, playback, audio export, and physical item manipulation.
 
 | Command | Permission | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -112,18 +112,50 @@ Controls voice recording capture, playback, and physical item manipulation.
 | `/record stop <name>` | `dreamvoice.record.manage` | Op | Stops an active recording session and saves the `.dv` file. |
 | `/record cassette <name>` | `dreamvoice.record.cassette` | Op | Gives the executor a physical, playable Cassette item linked to the recording. |
 | `/record play <name>` | `dreamvoice.record.play` | Op | Plays a recording directly to your own headphones. |
+| `/record export <id> <mp3\|ogg\|wav> [fileName]` | `dreamvoice.record.export` | Op | Exports an audio recording to MP3, OGG, or WAV into `modules/record/exports/`. |
 | `/record slice <source_name> <new_name> <offset_ms> <duration_ms>` | `dreamvoice.record.slice` | Op | Slices a specific segment from a recording into a new recording. |
 | `/record slice-last <source_name> <new_name> <duration_seconds>` | `dreamvoice.record.slice` | Op | Extracts the final N seconds from an active or saved recording. |
 
 ---
 
-## DSP Voice Filters (`/voice`)
+## DSP Voice Filters (`/voice filter`)
 
-Controls real-time voice filtering and audio effects.
+Controls real-time voice filtering, export, and dynamic hot-compilation.
 
 | Command | Permission | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `/voice filter list` | `dreamvoice.voice.filter` | Everyone | Lists all registered DSP voice filters. |
+| `/voice filter list` | `dreamvoice.voice.filter` | Everyone | Lists all registered DSP voice filters and their loaded source. |
 | `/voice filter add <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Op | Applies a DSP voice filter to yourself or a target player. |
 | `/voice filter remove <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Op | Removes a specific filter from yourself or a target player. |
 | `/voice filter clear [player]` | `dreamvoice.voice.filter.apply` | Op | Clears all active filters from yourself or a target player. |
+| `/voice filter export <filter_id> <yml\|json\|java>` | `dreamvoice.voice.filter.admin` | Op | Exports any active filter to disk in YAML, JSON, or Java format. |
+| `/voice filter reload` | `dreamvoice.voice.filter.admin` | Op | Hot-reloads all dynamic filter files from `modules/filter/filters/`. |
+
+---
+
+## Acoustic Rooms & Soundproofing (`/voice room`)
+
+Manages Cuboid soundproof rooms, acoustic presets, and room reverberation.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/voice room list` | `dreamvoice.room.admin` | Op | Lists all active acoustic rooms, world locations, and applied presets. |
+| `/voice room info <id>` | `dreamvoice.room.admin` | Op | Displays detailed acoustic properties, isolation %, reverb, and filters of a room. |
+| `/voice room delete <id>` | `dreamvoice.room.admin` | Op | Deletes an acoustic room definition. |
+| `/voice room reload` | `dreamvoice.room.admin` | Op | Reloads room presets and active zones from `modules/room/`. |
+
+---
+
+## Speech-to-Text & Keyword Spotting (`/voice speech`)
+
+Controls offline Vosk models, realtime keyword spotting, and cassette transcription.
+
+| Command | Permission | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `/voice speech models` | `dreamvoice.speech.admin` | Op | Lists all installed Vosk speech recognition models and identifies the active one. |
+| `/voice speech setmodel <model>` | `dreamvoice.speech.admin` | Op | Switches the active Vosk model. |
+| `/voice speech download <lang\|model>` | `dreamvoice.speech.admin` | Op | Asynchronously downloads an official Vosk model (`fr`, `en`, `de`, `es`, `it`, `ja`, `ru`, `pt`, `nl`, `zh`, or big server models `fr-big`, `en-big`, etc.). |
+| `/voice speech transcribe <id> [book\|chat]` | `dreamvoice.speech.admin` | Op | Transcribes an audio recording and outputs to chat or generates a written book. |
+| `/voice speech keywords` | `dreamvoice.speech.admin` | Op | Displays all active keyword spotting definitions, triggers, and permissions. |
+| `/voice speech debug [player]` | `dreamvoice.speech.admin` | Op | Toggles live speech recognition notifications and keyword trigger feedback. |
+| `/voice speech reload` | `dreamvoice.speech.admin` | Op | Hot-reloads speech configuration, keywords, and grammar without restarting recognizers. |

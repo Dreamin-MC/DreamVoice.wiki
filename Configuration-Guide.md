@@ -1,81 +1,149 @@
 # Configuration Guide
 
-DreamVoice is configured via `plugins/DreamVoice/config.json`. This page details the schema, acoustic physics parameters, material classification, and ready-to-use presets.
+Starting with DreamVoice 2.0.0, the configuration architecture transitioned from a monolithic layout to an isolated, **modular per-module directory structure** under `plugins/DreamVoice/modules/`.
 
 ---
 
-## Full `config.json` Schema
+## Directory Architecture Overview
+
+```text
+plugins/DreamVoice/
+├── config.json                     # Root master module switches
+├── lang/
+│   └── lang-dreamvoice.json        # Localization strings (DreamAPI LangService)
+├── sounds/                         # Shared audio library (.wav, .mp3) for speakers & radios
+└── modules/
+    ├── wall/
+    │   └── config.json             # Acoustic occlusion & diffraction physics
+    ├── room/
+    │   ├── config.json             # Acoustic room presets & persistence settings
+    │   └── data.json               # Active Cuboid zones & bounds
+    ├── speaker/
+    │   ├── config.json             # Persistence & auto-save settings
+    │   └── data.json               # 3D spatial speakers data
+    ├── radio/
+    │   ├── config.json             # Persistence & auto-save settings
+    │   └── data.json               # Radio frequency channels
+    ├── wiretap/
+    │   ├── config.json             # Persistence & auto-save settings
+    │   └── data.json               # Covert listening bugs
+    ├── projection/
+    │   ├── config.json             # Persistence & auto-save settings
+    │   └── data.json               # Voice projection anchors
+    ├── transmitter/
+    │   ├── config.json             # Persistence & auto-save settings
+    │   └── data.json               # Voice transmitters
+    ├── record/
+    │   ├── config.json             # Persistence settings
+    │   ├── recordings/             # Captured raw audio (.dv)
+    │   └── exports/                # Exported audio files (.mp3, .ogg, .wav)
+    ├── filter/
+    │   └── filters/                # Dynamic filter files (.yml, .json, .java)
+    └── speech/
+        ├── config.json             # Speech-to-text, stations & sidecar settings
+        ├── keywords.json           # Realtime keyword spotting definitions
+        └── models/                 # Offline Vosk models (downloaded or custom)
+```
+
+---
+
+## 1. Root `config.json`
+
+The root configuration file is dedicated exclusively to enabling or disabling modules on startup:
 
 ```json
 {
-  "distance": 16.0,
-  "sounds": {},
-  "voiceWall": {
-    "enabled": true,
-    "mode": "REALISTIC",
-    "distance": 16.0,
-    "lossPerMeter": 0.8,
-    "soundProofThreshold": 60.0,
-    "enableAirDamping": true,
-    "debug": false,
-    "diffraction": {
-      "enabled": true,
-      "maxBypassWidth": 2.5,
-      "maxPathDistance": 12.0,
-      "doorLoss": 6.0,
-      "openAirLoss": 1.5
-    },
-    "materialAttenuation": {
-      "LEAVES": 1.5,
-      "GLASS": 4.0,
-      "WOOD": 12.0,
-      "DIRT": 14.0,
-      "WOOL": 18.0,
-      "STONE": 25.0,
-      "METAL": 35.0,
-      "OBSIDIAN": 45.0,
-      "BEDROCK": 100.0
-    },
-    "materialOverrides": {
-      "OAK_DOOR": 6.0,
-      "IRON_DOOR": 15.0,
-      "GLASS_PANE": 2.5
-    }
+  "modules": {
+    "wall": true,
+    "speaker": true,
+    "record": true,
+    "radio": true,
+    "wiretap": true,
+    "projection": true,
+    "transmitter": true,
+    "room": true,
+    "filter": true,
+    "speech": true
   }
 }
 ```
 
 ---
 
-## Property Explanations
+## 2. Common Persistence Block
 
-### Root Properties
-* `distance` (float): Global fallback proximity distance in blocks if not overridden by module-specific settings. Default: `16.0`.
+Every persistent module (`speaker`, `radio`, `wiretap`, `projection`, `transmitter`, `room`, `record`) contains an asynchronous persistence section in its respective `modules/<module>/config.json`:
 
-### `voiceWall` Properties
-* `enabled` (boolean): Master switch for the VoiceWall acoustic occlusion engine. Default: `true`.
-* `mode` (string): Occlusion calculation mode:
-  * `REALISTIC`: Attenuation is calculated progressively based on block thickness and materials. Muffled audio can bleed through thin walls.
-  * `STRICT_BLOCK`: Any solid, non-passable block in the direct Line-Of-Sight (LOS) completely cuts off direct sound (`100% soundproof`), forcing sound to travel strictly via aperture diffraction (openings/doors).
-* `distance` (float): The maximum acoustic evaluation radius for VoiceWall. When set, this overrides the root `distance`. Default: `16.0`.
-* `lossPerMeter` (float): Additional attenuation in decibels (dB) per meter traveled through solid blocks. Default: `0.8`.
-* `soundProofThreshold` (float): The total accumulated decibel loss at which audio becomes 100% inaudible (volume multiplier = `0.0`). Default: `60.0`.
-* `enableAirDamping` (boolean): Simulates atmospheric absorption of high audio frequencies over distance. Default: `true`.
-* `debug` (boolean): Enables verbose acoustic raycasting logs in the server console. Default: `false`.
+```json
+{
+  "persistence": {
+    "saveOnStop": true,
+    "autoSave": true,
+    "autoSaveIntervalSeconds": 300
+  }
+}
+```
 
-### `diffraction` Properties
-Aperture diffraction calculates sound bending around doorways and open windows when direct LOS is obstructed:
-* `enabled` (boolean): Enables multi-ray aperture pathfinding. Default: `true`.
-* `maxBypassWidth` (float): Maximum lateral distance in blocks from the direct ray to scan for openings (doors, corridors). Default: `2.5`.
-* `maxPathDistance` (float): Maximum total path length allowed for a diffracted acoustic ray. Default: `12.0`.
-* `doorLoss` (float): Attenuation penalty in dB applied when sound diffracts through a closed door opening. Default: `6.0`.
-* `openAirLoss` (float): Attenuation penalty in dB per meter of path deviation through open air apertures. Default: `1.5`.
+* `saveOnStop` (boolean): When `true`, automatically flushes runtime data to disk during server shutdown (`onDreamDisable`). Default: `true`.
+* `autoSave` (boolean): Enables periodic background saving. Default: `true`.
+* `autoSaveIntervalSeconds` (long): Interval in seconds between asynchronous disk flushes. Default: `300` (5 minutes).
 
 ---
 
-## Material Physics & Categories
+## 3. VoiceWall Configuration (`modules/wall/config.json`)
 
-DreamVoice uses smart material categorization to classify all 800+ Minecraft block types into physics buckets:
+Controls real-time sound occlusion, aperture diffraction, and material dampening:
+
+```json
+{
+  "enabled": true,
+  "distance": 16.0,
+  "mode": "REALISTIC",
+  "airDamping": true,
+  "globalMultiplier": 1.0,
+  "defaultAttenuation": 15.0,
+  "categories": {
+    "LEAVES": 1.5,
+    "GLASS": 4.0,
+    "WOOD": 12.0,
+    "DIRT": 14.0,
+    "WOOL": 18.0,
+    "STONE": 25.0,
+    "METAL": 35.0,
+    "OBSIDIAN": 45.0,
+    "BEDROCK": 100.0
+  },
+  "overrides": {
+    "OAK_DOOR": 6.0,
+    "IRON_DOOR": 15.0,
+    "GLASS_PANE": 2.5
+  },
+  "diffraction": {
+    "enabled": true,
+    "maxBypassWidth": 2.5,
+    "maxPathDistance": 12.0,
+    "doorLoss": 6.0,
+    "openAirLoss": 1.5
+  }
+}
+```
+
+### Property Explanations
+* `enabled` (boolean): Master switch for the VoiceWall acoustic engine. Default: `true`.
+* `distance` (double): Maximum evaluation radius in blocks. Default: `16.0`.
+* `mode` (string):
+  * `REALISTIC`: Progressive dB attenuation calculated by raycasting through solid block materials.
+  * `STRICT_BLOCK`: Any solid, non-passable block completely cuts off direct sound (`100% soundproof`), forcing sound to travel strictly via aperture diffraction (openings/doors).
+  * `OFF`: Vanilla Simple Voice Chat behavior (no wall dampening).
+* `airDamping` (boolean): Simulates high-frequency atmospheric sound dissipation over distance. Default: `true`.
+* `globalMultiplier` (double): Master scale factor for all attenuation calculations. Default: `1.0`.
+* `defaultAttenuation` (double): Default dB loss per block if material is uncategorized. Default: `15.0`.
+
+---
+
+## 4. Material Physics & Categories
+
+DreamVoice classifies all 800+ Minecraft block types into physics buckets:
 
 | Category | Typical Attenuation (dB/block) | Example Materials | Physical Acoustic Property |
 | :--- | :--- | :--- | :--- |
@@ -91,7 +159,7 @@ DreamVoice uses smart material categorization to classify all 800+ Minecraft blo
 
 ---
 
-## Production Presets
+## 5. Production Presets (modules/wall/config.json)
 
 ### Preset 1: Investigation & Murder Mystery (e.g. Danganronpa)
 * **Goal**: Closed rooms are strictly soundproof. No player can eavesdrop through a solid wall, but conversations can be heard if standing near a closed or open door.

@@ -6,12 +6,14 @@
 
 ### Modules
 * **[VoiceWall Acoustic Engine](VoiceWall-Acoustic-Engine)**
+* **[Acoustic Rooms & Soundproofing](Acoustic-Rooms)**
 * **[3D Spatial Speakers](3D-Spatial-Speakers)**
 * **[Voice Projections](Voice-Projections)**
 * **[Wiretaps & Surveillance](Wiretaps-&-Bugs)**
 * **[Radios & Transmitters](Radios-&-Transmitters)**
 * **[Recordings & Cassettes](Audio-Recordings-&-Cassettes)**
 * **[DSP Voice Filters](DSP-Voice-Filters)**
+* **[Speech & Keyword Spotting](Speech-to-Text-&-Keyword-Spotting)**
 
 ### Developer & Support
 * **[Developer API Guide](Developer-API)**
