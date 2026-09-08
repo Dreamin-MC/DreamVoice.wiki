@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.Dreamin-MC.DreamVoice:api:1.1.1")
+    compileOnly("com.github.Dreamin-MC.DreamVoice:api:1.1.2")
 }
 ```
 
@@ -34,7 +34,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.github.Dreamin-MC.DreamVoice:api:1.1.1"
+    compileOnly "com.github.Dreamin-MC.DreamVoice:api:1.1.2"
 }
 ```
 
@@ -55,7 +55,7 @@ dependencies {
     <dependency>
         <groupId>com.github.Dreamin-MC.DreamVoice</groupId>
         <artifactId>api</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -81,7 +81,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("fr.dreamin:dreamvoice-api:1.1.1")
+    compileOnly("fr.dreamin:dreamvoice-api:1.1.2")
 }
 ```
 
@@ -110,7 +110,7 @@ Then configure the repository in `pom.xml`:
     <dependency>
         <groupId>fr.dreamin</groupId>
         <artifactId>dreamvoice-api</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
