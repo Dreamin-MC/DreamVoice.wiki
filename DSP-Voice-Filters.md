@@ -1,14 +1,18 @@
 # DSP Voice Filters
 
-The **DSP Voice Filters** module provides real-time Digital Signal Processing (DSP) applied to 16-bit 48kHz mono PCM audio before packet encoding.
+The **DSP Voice Filters** module provides real-time Digital Signal Processing (DSP) applied to 16-bit 48kHz mono PCM audio before packet encoding across both **Paper / Purpur** and **Fabric**.
 
-Starting with DreamVoice 2.0.0, the module features a **100% file-first architecture** located under `plugins/DreamVoice/modules/filter/filters/`. Filters can be added, updated, or deleted on-the-fly without server restarts.
+The module features a **100% file-first architecture**:
+* **Paper**: `plugins/DreamVoice/modules/filter/filters/`
+* **Fabric**: `config/dreamvoice/modules/filter/filters/`
+
+Filters can be added, updated, exported, or deleted on-the-fly without server restarts.
 
 ---
 
 ## Built-In Filter Catalog
 
-All 13 built-in filters are extracted to `plugins/DreamVoice/modules/filter/filters/` on first startup:
+All 13 built-in filters are extracted to the filters folder on first startup:
 
 | Filter ID | Effect Description | Acoustic DSP Processing |
 | :--- | :--- | :--- |
@@ -30,7 +34,7 @@ All 13 built-in filters are extracted to `plugins/DreamVoice/modules/filter/filt
 
 ## File-First Filter Formats
 
-The loader automatically detects and hot-loads filters from `plugins/DreamVoice/modules/filter/filters/`:
+The loader automatically detects and hot-loads filters from the `modules/filter/filters/` directory:
 
 ### 1. Declarative Filters (`.yml` / `.json`)
 Create custom DSP chains declaratively without writing Java code:
@@ -59,7 +63,7 @@ Supported pipeline node types:
 * `delay` (`delayMs`, `decay`, `wetGain`)
 
 ### 2. Live Java Source Filters (`.java`)
-Drop complete Java source files into `modules/filter/filters/`. DreamVoice automatically compiles them at runtime via the JDK `JavaCompiler` with custom in-memory classloading and classpath binding:
+Drop complete Java source files into `modules/filter/filters/`. DreamVoice automatically compiles them at runtime via the JDK `JavaCompiler` with custom in-memory classloading:
 
 ```java
 import fr.dreamin.dreamvoice.api.filter.model.VoiceFilter;
@@ -98,29 +102,39 @@ public class CustomBoostFilter implements VoiceFilter {
 | `/voice filter add <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Applies a voice filter to target player. |
 | `/voice filter remove <filter_id> [player]` | `dreamvoice.voice.filter.apply` | Removes a filter from target player. |
 | `/voice filter clear [player]` | `dreamvoice.voice.filter.apply` | Clears all active filters from target player. |
-| `/voice filter export <filter_id> <yml\|json\|java>` | `dreamvoice.voice.filter.admin` | Exports any active filter to disk in YAML, JSON, or Java format. |
-| `/voice filter reload` | `dreamvoice.voice.filter.admin` | Hot-reloads and recompiles all files in `modules/filter/filters/`. |
+| `/voice filter export <filter_id> <yml\|json\|java>` | `dreamvoice.voice.filter.admin` | Exports any active filter to disk. |
+| `/voice filter reload` | `dreamvoice.voice.filter.admin` | Hot-reloads all dynamic filter files from disk. |
 
 ---
 
-## Java API & Auto-Registration
+## Java API & Integration (Paper & Fabric)
 
-### Service Retrieval
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.filter.service.VoiceFilterService;
-import org.bukkit.Bukkit;
+import java.util.UUID;
 
-VoiceFilterService filterService = Bukkit.getServicesManager().load(VoiceFilterService.class);
+VoiceFilterService filterService = DreamVoiceAPI.get().filterService();
+
+// Apply a filter to player:
+filterService.applyFilter(playerUuid, "robot");
+
+// Check active filters:
+boolean hasRadio = filterService.hasFilter(playerUuid, "radio");
+
+// Remove filter:
+filterService.removeFilter(playerUuid, "robot");
 ```
 
-### Auto-Registration with `@AutoVoiceFilter`
-Addons can annotate filter classes for automatic discovery:
-```java
-@AutoVoiceFilter(priority = 20, enabled = true)
-public class RadioAddonFilter implements VoiceFilter {
-    // ...
-}
+---
 
-// Bulk register:
-filterService.registerAnnotatedFilters(myAddonClasses);
-```
+## Inter-Mod & Network Integration (Fabric)
+
+On Fabric servers, client mods (e.g. voice HUD, helmet/gasmask wearable mods) can apply or toggle filters via packets:
+* `ServerBoundFilterApplyPacket`
+* `ServerBoundFilterRemovePacket`
+* `ServerBoundFilterClearPacket`
+* `ServerBoundFilterTogglePacket`
+* `ClientBoundFilterSyncPacket`
+
+For packet details, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

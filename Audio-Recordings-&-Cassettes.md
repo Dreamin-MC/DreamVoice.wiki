@@ -1,6 +1,6 @@
 # Audio Recordings & Cassettes
 
-The **Audio Recordings & Cassettes** module provides live audio capture, physical playable Cassette items, timeline preservation, audio slicing, and high-performance direct Opus streaming.
+The **Audio Recordings & Cassettes** module provides live audio capture, physical playable Cassette items, timeline preservation, audio slicing, and high-performance direct Opus streaming across **Paper / Purpur** and **Fabric**.
 
 ---
 
@@ -18,7 +18,7 @@ DreamVoice utilizes **direct Opus frame streaming**:
 ## Interactive Physical Cassette Items
 
 Recordings can be materialized into physical Minecraft items:
-* Persistent NBT stores the recording UUID, duration, and author.
+* Persistent NBT / Custom Data stores the recording UUID, duration, and author.
 * **Right-Click**: Plays the recording directly into the player's personal headphones.
 * **Jukebox / Speaker Loading**: Insert into a speaker to broadcast across a room.
 
@@ -32,21 +32,23 @@ Recordings can be materialized into physical Minecraft items:
 | `/record stop <name>` | `dreamvoice.record.manage` | Stops active recording session and saves `.dv` file. |
 | `/record cassette <name>` | `dreamvoice.record.cassette` | Generates a physical playable Cassette item. |
 | `/record play <name>` | `dreamvoice.record.play` | Plays recording directly to your headphones. |
+| `/record export <id> <mp3\|ogg\|wav> [file]` | `dreamvoice.record.export` | Exports recording to MP3/OGG/WAV in `modules/record/exports/`. |
 | `/record slice <source> <new> <offset_ms> <duration_ms>` | `dreamvoice.record.slice` | Slices a specific segment from a recording. |
 | `/record slice-last <source> <new> <seconds>` | `dreamvoice.record.slice` | Extracts the final N seconds from a recording. |
 
 ---
 
-## Java API & Integration
+## Java API & Integration (Paper & Fabric)
 
 ### Service Retrieval
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.recording.service.VoiceRecordingService;
 import fr.dreamin.dreamvoice.api.recording.model.VoiceRecording;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.Bukkit;
+import java.util.UUID;
+import java.time.Duration;
 
-VoiceRecordingService recordingService = Bukkit.getServicesManager().load(VoiceRecordingService.class);
+VoiceRecordingService recordingService = DreamVoiceAPI.get().recordingService();
 ```
 
 ### Starting & Stopping Live Recordings
@@ -60,7 +62,7 @@ recordingService.stopRecording(speakerUuid);
 
 ### Generating Physical Cassette Items
 ```java
-// Create a physical interactive Cassette ItemStack:
+// Paper (ItemStack):
 ItemStack cassette = recordingService.createCassette(recording);
 player.getInventory().addItem(cassette);
 ```
@@ -79,6 +81,19 @@ VoiceRecording last15Seconds = recordingService.sliceLastRecording(
 // Asynchronously convert an audio file:
 recordingService.createRecordingFromFile(new File("sound.wav"), "Alert_Track")
     .thenAccept(rec -> {
-        getLogger().info("Converted audio recording: " + rec.getUuid());
+        System.out.println("Converted audio recording: " + rec.getUuid());
     });
 ```
+
+---
+
+## Inter-Mod & Network Integration (Fabric)
+
+On Fabric, survival and tech mods (e.g. tape recorders, cassette players, wiretap bugs) can trigger recording operations or spawn cassettes via network packets:
+* `ServerBoundRecordingStartPacket`
+* `ServerBoundRecordingStopPacket`
+* `ServerBoundCassetteCreatePacket`
+* `ServerBoundRecordingPlayPacket`
+* `ServerBoundRecordingStopPlayPacket`
+
+For packet specifications, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

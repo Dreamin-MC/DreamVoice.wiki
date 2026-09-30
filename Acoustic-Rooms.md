@@ -1,12 +1,16 @@
 # Acoustic Rooms & Soundproofing
 
-The **Acoustic Rooms** module (`plugins/DreamVoice/modules/room/`) provides designated spatial soundproofing, environmental reverberation, and automated voice filter stacking based on spatial `Cuboid` boundaries.
+The **Acoustic Rooms** module provides designated spatial soundproofing, environmental reverberation, and automated voice filter stacking based on spatial `Cuboid` boundaries across both **Paper / Purpur** and **Fabric**.
+
+Storage location:
+* **Paper**: `plugins/DreamVoice/modules/room/`
+* **Fabric**: `config/dreamvoice/modules/room/`
 
 ---
 
 ## Key Capabilities
 
-* **Full or Partial Sound Isolation (`isolation_pct`)**: Block voice transmission through borders (e.g. 100% soundproof confessionals, padded cells, interrogation rooms).
+* **Full or Partial Sound Isolation (`isolationPct`)**: Block voice transmission through borders (e.g. 100% soundproof confessionals, padded cells, interrogation rooms).
 * **Environmental Reverb Simulation**: Add spatial reverberation tailored to room sizes (from small recording booths to massive cathedral halls).
 * **Dynamic Filter Stacking**: Automatically apply voice filters (e.g., `muffled`, `gasmask`, `cave`) when entering an acoustic zone, and detach them upon leaving.
 * **Integrated with VoiceWall**: Seamlessly cooperates with `VoiceWallService` to calculate boundary occlusion without manual raycasts.
@@ -86,16 +90,28 @@ The **Acoustic Rooms** module (`plugins/DreamVoice/modules/room/`) provides desi
 
 ---
 
-## Java API Example
+## Java API Example (Paper & Fabric)
 
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.room.service.VoiceRoomService;
 import fr.dreamin.dreamapi.api.cuboid.model.Cuboid;
-import org.bukkit.Bukkit;
 
-VoiceRoomService roomService = Bukkit.getServicesManager().load(VoiceRoomService.class);
+VoiceRoomService roomService = DreamVoiceAPI.get().roomService();
 
 // Create a soundproof room programmatically:
 Cuboid bounds = new Cuboid(pos1, pos2);
 roomService.createRoom("courtroom_booth", bounds, "soundproof");
 ```
+
+---
+
+## Inter-Mod & Network Integration (Fabric)
+
+Acoustic rooms can be created and managed via custom packets from world-generation or structure mods:
+* `ServerBoundRoomCreatePacket`
+* `ServerBoundRoomDeletePacket`
+* `ServerBoundRoomUpdatePacket`
+* `ClientBoundRoomSyncPacket`
+
+For details, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

@@ -1,6 +1,10 @@
 # Speech-to-Text & Realtime Keyword Spotting
 
-The **Speech** module (`plugins/DreamVoice/modules/speech/`) brings speech-to-text transcription, offline Vosk language model support, realtime keyword spotting (KWS), and interactive transcription stations to Minecraft.
+The **Speech** module brings speech-to-text transcription, offline Vosk language model support, realtime keyword spotting (KWS), and interactive transcription stations to Minecraft across both **Paper / Purpur** and **Fabric**.
+
+Storage location:
+* **Paper**: `plugins/DreamVoice/modules/speech/`
+* **Fabric**: `config/dreamvoice/modules/speech/`
 
 ---
 
@@ -19,8 +23,8 @@ Unlike heavy full-dictionary speech recognizers, DreamVoice builds an optimized,
 * **Ultra-Low CPU Usage**: Recognition graph traversals are minuscule compared to full language models.
 * **Instant State Reset**: As soon as a keyword triggers, `recognizer.reset()` is invoked so consecutive frames of the same word don't re-trigger.
 * **Noise Gate & Silence Timeout**:
-  * `min_energy_threshold`: Blocks quiet background room noise and breathing from feeding the recognizer.
-  * `silence_reset_ms`: Purges the phonetic buffer after a speech pause, eliminating phantom residue across phrases.
+  * `minEnergyThreshold`: Blocks quiet background room noise and breathing from feeding the recognizer.
+  * `silenceResetMs`: Purges the phonetic buffer after a speech pause, eliminating phantom residue across phrases.
 
 ### Keywords Configuration (`modules/speech/keywords.json`)
 
@@ -47,9 +51,9 @@ Unlike heavy full-dictionary speech recognizers, DreamVoice builds an optimized,
 
 ## 2. Interactive Audio Cassette Transcription Stations
 
-Players can convert audio recordings on **Cassette Items** into readable **Written Books (`Material.WRITTEN_BOOK`)** in-game:
+Players can convert audio recordings on **Cassette Items** into readable **Written Books** in-game:
 
-1. Right-click with an Audio Cassette on a configured station block (`LECTERN`, `JUKEBOX`, or custom material).
+1. Right-click with an Audio Cassette on a configured station block (`LECTERN`, `JUKEBOX`, etc.).
 2. The station displays analysis visual effects (particles and sounds) and status feedback via `ACTION_BAR`, `CHAT`, or `TITLE`.
 3. When analysis completes, a formatted Written Book is generated with timestamps, speaker names, and paginated transcripts:
    ```text
@@ -65,9 +69,7 @@ Players can convert audio recordings on **Cassette Items** into readable **Writt
 DreamVoice supports two transcription architectures configured in `modules/speech/config.json`:
 
 * **`LOCAL` Mode (Default)**: Runs entirely inside the Java Virtual Machine using offline Kaldi / Vosk models. No external dependencies or network traffic.
-* **`SIDECAR` Mode**: Offloads transcription via asynchronous HTTP to an external Whisper container running `faster-whisper` on GPU/CPU. Includes automatic fallback to local Vosk (`fallback_to_local`).
-  * Dedicated FastAPI server code provided in `sidecar-speech/`.
-  * Official Pterodactyl Egg provided in `egg-dreamvoice-transcription.json`.
+* **`SIDECAR` Mode**: Offloads transcription via asynchronous HTTP to an external Whisper container running `faster-whisper` on GPU/CPU. Includes automatic fallback to local Vosk (`fallbackToLocal`).
 
 ---
 
@@ -98,38 +100,37 @@ Official models are downloaded asynchronously without freezing the server:
 * `de-big` : German Big Server (1.9GB)
 * `es-big` : Spanish Big Server (1.4GB)
 * `it-big` : Italian Big Server (1.2GB)
-* `ja-big` : Japanese Big Server (1.0GB)
-* `ru-big` : Russian Big Server (1.8GB)
-* `zh-big` : Chinese Big Server (1.3GB)
-* `hi-big` : Hindi Big Server (1.5GB)
-* `uk-big` : Ukrainian Big Server (343MB)
-
-### Inspection & Debugging
-* `/voice speech models`: Lists installed models and highlights the active one.
-* `/voice speech setmodel <modelName>`: Changes the active model.
-* `/voice speech debug [player]`: Subscribes to real-time speech debug notifications in chat.
-* `/voice speech keywords`: Displays all active keyword rules and aliases.
-* `/voice speech reload`: Hot-reloads speech configuration, keywords, and grammar rules.
 
 ---
 
-## 5. Bukkit Event: `VoiceKeywordSpokenEvent`
+## Java API & Events (Paper & Fabric)
 
-External plugins can listen to spoken keywords to trigger custom mechanics, secret doors, or spellcasting:
-
+### Service Retrieval
 ```java
-import fr.dreamin.dreamvoice.api.speech.event.VoiceKeywordSpokenEvent;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
+import fr.dreamin.dreamvoice.api.speech.service.VoiceSpeechService;
 
-public class MagicSpellListener implements Listener {
+VoiceSpeechService speechService = DreamVoiceAPI.get().speechService();
+```
 
-    @EventHandler
-    public void onKeywordSpoken(VoiceKeywordSpokenEvent event) {
-        if ("open".equals(event.getKeyword().id())) {
-            event.getPlayer().sendMessage("§aThe hidden door slides open!");
-            // Open door logic...
-        }
+### Listening to Spoken Keywords
+On Paper (Bukkit):
+```java
+@EventHandler
+public void onKeyword(VoiceKeywordSpokenEvent event) {
+    if ("open".equals(event.getKeyword().getId())) {
+        openSecretDoor(event.getPlayer());
     }
 }
+```
+
+On Fabric:
+```java
+DreamVoiceEvents.VOICE_EVENT.register(event -> {
+    if (event instanceof VoiceKeywordSpokenEvent keywordEvent) {
+        if ("open".equals(keywordEvent.getKeyword().getId())) {
+            // trigger door opening
+        }
+    }
+});
 ```

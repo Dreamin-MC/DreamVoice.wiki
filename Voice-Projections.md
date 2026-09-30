@@ -1,13 +1,13 @@
 # Voice Projections
 
-The **Voice Projections** module allows players or plugins to decouple a voice source from the physical player body, projecting sound from virtual anchors, security CCTV cameras, or drones.
+The **Voice Projections** module allows players or plugins to decouple a voice source from the physical player body, projecting sound from virtual anchors, security CCTV cameras, or drones across both **Paper / Purpur** and **Fabric**.
 
 ---
 
 ## Core Capabilities
 
 ### 1. Directional Audio Anchors
-* The player's microphone audio is routed to emanate from a specified `Location` or `Entity` in the world.
+* The player's microphone audio is routed to emanate from a specified `VoiceLocation` or `Entity` in the world.
 * Nearby listeners hear the voice coming directly from the anchor, complete with directional 3D stereo positioning.
 
 ### 2. Unilateral vs. Bilateral Modes
@@ -35,32 +35,43 @@ Projections support independent directional flags:
 
 ---
 
-## Java API & Integration
+## Java API & Integration (Paper & Fabric)
 
 ### Service Retrieval
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.projection.service.VoiceProjectionService;
 import fr.dreamin.dreamvoice.api.projection.model.VoiceProjection;
-import org.bukkit.Bukkit;
+import fr.dreamin.dreamvoice.api.model.VoiceLocation;
+import java.util.UUID;
 
-VoiceProjectionService projectionService = Bukkit.getServicesManager().load(VoiceProjectionService.class);
+VoiceProjectionService projectionService = DreamVoiceAPI.get().projectionService();
 ```
 
 ### Creating Static & Entity Projections
 ```java
+VoiceLocation anchorLoc = new VoiceLocation("minecraft:overworld", 100.0, 75.0, -150.0);
+
 // Create a static projection anchor:
-VoiceProjection staticProj = projectionService.createProjection(player.getUniqueId(), location);
+VoiceProjection staticProj = projectionService.createProjection(playerUuid, anchorLoc);
 
-// Create a projection attached to a drone or CCTV entity:
-Entity drone = world.spawn(location, ArmorStand.class);
-VoiceProjection droneProj = projectionService.createProjection(player.getUniqueId(), drone);
-
-// Configure bilateral audio (speak from drone AND listen from drone):
-droneProj.setEmitVoiceAtPlayer(true);
-droneProj.setHearPlayerEnvironment(true);
+// Configure bilateral audio (speak from anchor AND listen from anchor surroundings):
+staticProj.setEmitVoiceAtPlayer(true);
+staticProj.setHearPlayerEnvironment(true);
 ```
 
 ### Removing Projections
 ```java
-projectionService.removeProjection(player.getUniqueId());
+projectionService.removeProjection(playerUuid);
 ```
+
+---
+
+## Inter-Mod & Network Integration (Fabric)
+
+On Fabric servers, camera and drone mods can manipulate voice anchors using packets:
+* `ServerBoundProjectionCreatePacket`
+* `ServerBoundProjectionDeletePacket`
+* `ClientBoundProjectionSyncPacket`
+
+For details, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

@@ -1,20 +1,26 @@
 # Configuration Guide
 
-Starting with DreamVoice 2.0.0, the configuration architecture transitioned from a monolithic layout to an isolated, **modular per-module directory structure** under `plugins/DreamVoice/modules/`.
+Starting with DreamVoice 2.0.0, the configuration architecture transitioned from a monolithic layout to an isolated, **modular per-module directory structure**.
+
+Depending on your server platform:
+* **Paper / Purpur**: Located at `plugins/DreamVoice/`
+* **Fabric**: Located at `config/dreamvoice/`
+
+Both platforms share identical JSON structures and file schemas.
 
 ---
 
 ## Directory Architecture Overview
 
 ```text
-plugins/DreamVoice/
-├── config.json                     # Root master module switches
+<config_root>/
+├── config.json                     # Root master module switches & visualizer
 ├── lang/
 │   └── lang-dreamvoice.json        # Localization strings (DreamAPI LangService)
 ├── sounds/                         # Shared audio library (.wav, .mp3) for speakers & radios
 └── modules/
     ├── wall/
-    │   └── config.json             # Acoustic occlusion & diffraction physics
+    │   └── config.json             # Acoustic occlusion, air damping & visualizer physics
     ├── room/
     │   ├── config.json             # Acoustic room presets & persistence settings
     │   └── data.json               # Active Cuboid zones & bounds
@@ -84,7 +90,7 @@ Every persistent module (`speaker`, `radio`, `wiretap`, `projection`, `transmitt
 }
 ```
 
-* `saveOnStop` (boolean): When `true`, automatically flushes runtime data to disk during server shutdown (`onDreamDisable`). Default: `true`.
+* `saveOnStop` (boolean): When `true`, automatically flushes runtime data to disk during server shutdown. Default: `true`.
 * `autoSave` (boolean): Enables periodic background saving. Default: `true`.
 * `autoSaveIntervalSeconds` (long): Interval in seconds between asynchronous disk flushes. Default: `300` (5 minutes).
 
@@ -100,124 +106,36 @@ Controls real-time sound occlusion, aperture diffraction, and material dampening
   "distance": 16.0,
   "mode": "REALISTIC",
   "airDamping": true,
-  "globalMultiplier": 1.0,
-  "defaultAttenuation": 15.0,
-  "categories": {
-    "LEAVES": 1.5,
-    "GLASS": 4.0,
-    "WOOD": 12.0,
-    "DIRT": 14.0,
-    "WOOL": 18.0,
-    "STONE": 25.0,
-    "METAL": 35.0,
-    "OBSIDIAN": 45.0,
-    "BEDROCK": 100.0
-  },
-  "overrides": {
-    "OAK_DOOR": 6.0,
-    "IRON_DOOR": 15.0,
-    "GLASS_PANE": 2.5
-  },
-  "diffraction": {
-    "enabled": true,
-    "maxBypassWidth": 2.5,
-    "maxPathDistance": 12.0,
-    "doorLoss": 6.0,
-    "openAirLoss": 1.5
+  "airDampingFactor": 0.05,
+  "apertureDiffraction": true,
+  "diffractionSampleStep": 1.0,
+  "materials": {
+    "AIR": 0.0,
+    "OAK_DOOR": 3.0,
+    "GLASS": 4.5,
+    "STONE": 18.0,
+    "OBSIDIAN": 35.0
   }
 }
 ```
 
-### Property Explanations
-* `enabled` (boolean): Master switch for the VoiceWall acoustic engine. Default: `true`.
-* `distance` (double): Maximum evaluation radius in blocks. Default: `16.0`.
-* `mode` (string):
-  * `REALISTIC`: Progressive dB attenuation calculated by raycasting through solid block materials.
-  * `STRICT_BLOCK`: Any solid, non-passable block completely cuts off direct sound (`100% soundproof`), forcing sound to travel strictly via aperture diffraction (openings/doors).
-  * `OFF`: Vanilla Simple Voice Chat behavior (no wall dampening).
-* `airDamping` (boolean): Simulates high-frequency atmospheric sound dissipation over distance. Default: `true`.
-* `globalMultiplier` (double): Master scale factor for all attenuation calculations. Default: `1.0`.
-* `defaultAttenuation` (double): Default dB loss per block if material is uncategorized. Default: `15.0`.
+* `enabled` (boolean): Enables the acoustic occlusion engine.
+* `mode` (string): `STRICT` (full cutoff through walls) or `REALISTIC` (progressive decibel dampening).
+* `airDamping` (boolean): Simulates high-frequency sound absorption through open air.
+* `apertureDiffraction` (boolean): Allows sound to bend around doorframes and windows.
+* `materials` (map): Custom sound transmission loss (in dB) per block type.
 
 ---
 
-## 4. Material Physics & Categories
+## 4. Acoustic Visualizer Mode
 
-DreamVoice classifies all 800+ Minecraft block types into physics buckets:
-
-| Category | Typical Attenuation (dB/block) | Example Materials | Physical Acoustic Property |
-| :--- | :--- | :--- | :--- |
-| `LEAVES` | 1.5 dB | All foliage, vines, grass | Minimal acoustic scattering; sound passes easily. |
-| `GLASS` | 4.0 dB | Glass blocks, tinted glass | High-frequency reflection with moderate transmission. |
-| `WOOD` | 12.0 dB | Planks, logs, fences, doors | Moderate dampening; loud shouts bleed through thin walls. |
-| `DIRT` | 14.0 dB | Dirt, mud, clay, gravel | Low acoustic resonance; dense mass damping. |
-| `WOOL` | 18.0 dB | Carpets, wool blocks | High acoustic absorption coefficient; suppresses reflections. |
-| `STONE` | 25.0 dB | Stone, cobblestone, deepslate | Heavy mass; two layers guarantee near-complete sound cutoff. |
-| `METAL` | 35.0 dB | Iron blocks, copper, anvils | Severe reflection and mass block; almost total sound blockage. |
-| `OBSIDIAN`| 45.0 dB | Obsidian, crying obsidian | Extreme density; single block blocks normal conversation. |
-| `BEDROCK` | 100.0 dB | Bedrock | Absolute acoustic cutoff under all modes. |
+DreamVoice provides an acoustic visualizer (`/voice visualizer`):
+* Renders real-time particle rays displaying line-of-sight sound paths, wall collisions, diffraction bypasses, and 3D speaker audible spheres.
+* **Hand-Held Requirement**: In order to save client rendering performance and prevent visual clutter, particle streams are rendered **only** when the inspecting player has the visualizer tool (default: compass) equipped in their main hand.
 
 ---
 
-## 5. Production Presets (modules/wall/config.json)
+## 5. Network Sync on Fabric
 
-### Preset 1: Investigation & Murder Mystery (e.g. Danganronpa)
-* **Goal**: Closed rooms are strictly soundproof. No player can eavesdrop through a solid wall, but conversations can be heard if standing near a closed or open door.
-```json
-{
-  "distance": 16.0,
-  "voiceWall": {
-    "enabled": true,
-    "mode": "STRICT_BLOCK",
-    "distance": 16.0,
-    "soundProofThreshold": 50.0,
-    "diffraction": {
-      "enabled": true,
-      "maxBypassWidth": 3.0,
-      "maxPathDistance": 14.0,
-      "doorLoss": 6.0
-    }
-  }
-}
-```
-
-### Preset 2: Realistic Roleplay (SMP / City RP)
-* **Goal**: Thin wooden walls allow muffled voices to pass through. Heavy stone walls require screaming to be heard faintly.
-```json
-{
-  "distance": 20.0,
-  "voiceWall": {
-    "enabled": true,
-    "mode": "REALISTIC",
-    "distance": 20.0,
-    "lossPerMeter": 1.0,
-    "soundProofThreshold": 65.0,
-    "diffraction": {
-      "enabled": true,
-      "maxBypassWidth": 2.5,
-      "maxPathDistance": 16.0,
-      "doorLoss": 8.0
-    }
-  }
-}
-```
-
-### Preset 3: High-Performance (Large Player Count)
-* **Goal**: Minimizes raycast iterations for servers with 50+ concurrent players in close quarters.
-```json
-{
-  "distance": 14.0,
-  "voiceWall": {
-    "enabled": true,
-    "mode": "STRICT_BLOCK",
-    "distance": 14.0,
-    "soundProofThreshold": 45.0,
-    "diffraction": {
-      "enabled": true,
-      "maxBypassWidth": 1.8,
-      "maxPathDistance": 8.0,
-      "doorLoss": 10.0
-    }
-  }
-}
-```
+On Fabric servers, all module states and visualizer configurations are kept in sync with connected clients and third-party companion mods via the packet channels described in **[Network Packets & Protocols](Network-Packets-&-Protocols)**.
+Client mods can request a full configuration snapshot at any time by sending `ServerBoundRequestConfigSyncPacket`.

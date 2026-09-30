@@ -1,19 +1,22 @@
 # Commands & Permissions Reference
 
-This page provides the complete reference of all in-game commands, arguments, and permission nodes available in DreamVoice.
+This page provides the complete reference of all in-game commands, arguments, and permission nodes available in DreamVoice across both **Paper / Purpur** and **Fabric**.
 
 > [!NOTE]
 > Argument syntax convention: `<required>` denotes a mandatory parameter, `[optional]` denotes an optional parameter, and `[option1|option2]` denotes a choice. In the tables below, pipe characters are escaped (`\|`) to maintain table formatting.
+> On Fabric servers, permissions are managed via [LuckPerms Fabric](https://luckperms.net/) or default Vanilla OP level 2.
 
 ---
 
-## Core & Administration (`/dreamvoice` or `/dv`)
+## Core, Config & Visualizer (`/voice`, `/dreamvoice`, or `/dv`)
 
-Central management command for global status, data persistence, and configuration reloading.
+Central management command for global status, data persistence, visualizer mode, configuration GUI, and reloading.
 
 | Command | Permission | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `/dv status` | `dreamvoice.admin` | Op | Displays runtime status and active entity counts across all modules. |
+| `/voice config` | `dreamvoice.admin.config` | Op | Opens the interactive visual Configuration GUI (on Paper) or syncs config (on Fabric). |
+| `/voice visualizer [toggle\|on\|off]` | `dreamvoice.visualizer` | Op | Toggles the 3D acoustic visualizer mode. **Note**: Particles are rendered only when holding the visualizer tool (compass) in your main hand! |
 | `/dv save [all\|speakers\|wiretaps\|projections\|radios\|transmitters]` | `dreamvoice.admin.save` | Op | Persists runtime data to disk immediately. Defaults to `all`. |
 | `/dv load [all\|speakers\|wiretaps\|projections\|radios\|transmitters]` | `dreamvoice.admin.load` | Op | Reloads saved data files from disk into memory. Defaults to `all`. |
 | `/dv reload [all\|config\|data\|<module>]` | `dreamvoice.admin.reload` | Op | Reloads `config.json`, persisted data files, or both dynamically. |
@@ -102,7 +105,7 @@ Manages frequency channels, handheld walkie-talkies, and directional transmitter
 
 ---
 
-## Recordings & Cassettes (`/record`)
+## Audio Recordings & Cassettes (`/record`)
 
 Controls voice recording capture, playback, audio export, and physical item manipulation.
 

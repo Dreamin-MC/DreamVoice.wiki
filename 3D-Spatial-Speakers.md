@@ -1,6 +1,6 @@
 # 3D Spatial Speakers
 
-The **3D Spatial Speakers** module provides high-fidelity locational audio channels capable of playing prerecorded audio, web streams, or live player microphone relays in the 3D Minecraft world.
+The **3D Spatial Speakers** module provides high-fidelity locational audio channels capable of playing prerecorded audio, web streams, or live player microphone relays in the 3D Minecraft world across both **Paper / Purpur** and **Fabric**.
 
 ---
 
@@ -14,7 +14,7 @@ Both channels mix seamlessly without Opus decoder corruption or channel drops.
 
 ### 2. Static & Dynamic Entity Attachment
 Speakers can be anchored to fixed world coordinates, or attached to moving entities:
-* Attach to an Armor Stand, NPC, or Minecart.
+* Attach to an Armor Stand, NPC, vehicle, or Minecart.
 * The 3D audio source updates its position dynamically every tick with the host entity.
 
 ### 3. Self-Echo & Comb-Filter Protection
@@ -45,25 +45,26 @@ All speaker commands support `all` as the speaker identifier:
 
 ---
 
-## Java API & Integration
+## Java API & Integration (Paper & Fabric)
 
 ### Service Retrieval
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.speaker.service.VoiceSpeakerService;
 import fr.dreamin.dreamvoice.api.speaker.model.Speaker;
 import fr.dreamin.dreamvoice.api.speaker.model.SpeakerMode;
-import org.bukkit.Bukkit;
+import fr.dreamin.dreamvoice.api.model.VoiceLocation;
+import java.util.UUID;
 
-VoiceSpeakerService speakerService = Bukkit.getServicesManager().load(VoiceSpeakerService.class);
+VoiceSpeakerService speakerService = DreamVoiceAPI.get().speakerService();
 ```
 
 ### Creating & Registering Speakers
 ```java
-// Programmatically build a speaker:
 Speaker speaker = Speaker.builder()
     .uuid(UUID.randomUUID())
     .name("Auditorium_PA")
-    .location(new Location(world, 100.5, 65.0, -200.5))
+    .location(new VoiceLocation("minecraft:overworld", 100.5, 65.0, -200.5))
     .distance(24.0f)
     .mode(SpeakerMode.RESTRICTED)
     .build();
@@ -74,15 +75,15 @@ speakerService.register(speaker);
 ### Linking Player Microphone to Speaker
 ```java
 // Link player to broadcast their voice through the speaker:
-speaker.linkSpeaker(player.getUniqueId());
+speaker.linkSpeaker(playerUuid);
 
 // Later unlink:
-speaker.unlinkSpeaker(player.getUniqueId());
+speaker.unlinkSpeaker(playerUuid);
 ```
 
 ### Playing Audio Files & Web Streams
 ```java
-// Play a sound file located in plugins/DreamVoice/sounds/alarm.wav:
+// Play a sound file located in <root>/sounds/alarm.wav:
 speakerService.playSoundFile(speaker, "alarm.wav", false);
 
 // Stream web audio across all speakers:
@@ -92,9 +93,20 @@ speakerService.playSoundUrl(speakerService.getSpeakers(), "https://example.com/s
 speakerService.stopSound(speaker);
 ```
 
-### Unregistering on Plugin Disable
+### Unregistering on Shutdown
 ```java
 speakerService.unregister(speaker);
 // Or unregister all:
 // speakerService.unregisterAll();
 ```
+
+---
+
+## Inter-Mod & Network Integration (Fabric)
+
+On Fabric, other mods can trigger speaker actions without compile-time coupling via custom packets:
+* `ServerBoundSpeakerCreatePacket`
+* `ServerBoundSpeakerPlaySoundPacket`
+* `ServerBoundSpeakerLinkPacket`
+
+For packet details, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

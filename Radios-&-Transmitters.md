@@ -1,6 +1,6 @@
 # Radios & Transmitters
 
-The **Radios & Transmitters** module provides multi-channel frequency communication (walkie-talkies) with analog audio DSP filtering, push-to-talk mic clicks, and point-to-point directional transmitters.
+The **Radios & Transmitters** module provides multi-channel frequency communication (walkie-talkies) with analog audio DSP filtering, push-to-talk mic clicks, and point-to-point directional transmitters across both **Paper / Purpur** and **Fabric**.
 
 ---
 
@@ -16,7 +16,7 @@ The **Radios & Transmitters** module provides multi-channel frequency communicat
 
 ### 3. Directional Transmitters
 * Transmitters broadcast speech to specific receiver lists with optional range restrictions.
-* Useful for intercoms, megaphone megaphones, or team squad radios.
+* Useful for intercoms, megaphones, or team squad radios.
 
 ---
 
@@ -34,34 +34,48 @@ The **Radios & Transmitters** module provides multi-channel frequency communicat
 
 ---
 
-## Java API & Integration
+## Java API & Integration (Paper & Fabric)
 
 ### Service Retrieval
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.radio.service.VoiceRadioService;
 import fr.dreamin.dreamvoice.api.radio.model.RadioChannel;
 import fr.dreamin.dreamvoice.api.transmitter.service.VoiceTransmitterService;
-import org.bukkit.Bukkit;
+import java.util.UUID;
 
-VoiceRadioService radioService = Bukkit.getServicesManager().load(VoiceRadioService.class);
-VoiceTransmitterService transmitterService = Bukkit.getServicesManager().load(VoiceTransmitterService.class);
+VoiceRadioService radioService = DreamVoiceAPI.get().radioService();
+VoiceTransmitterService transmitterService = DreamVoiceAPI.get().transmitterService();
 ```
 
 ### Tuning Players Programmatically
 ```java
 // Ensure channel exists and tune player in:
 RadioChannel channel = radioService.getOrCreateChannel("145.5");
-radioService.joinChannel(player.getUniqueId(), "145.5");
+radioService.joinChannel(playerUuid, "145.5");
 
 // Disconnect player:
-radioService.leaveChannel(player.getUniqueId());
+radioService.leaveChannel(playerUuid);
 ```
 
 ### Transmitter Management
 ```java
-// Enable transmitter mode on an officer:
-transmitterService.createTransmitter(officerPlayer);
+// Enable transmitter mode on a player:
+transmitterService.createTransmitter(officerUuid);
 
-// Add receiver:
-transmitterService.addReceiver(officerPlayer, targetPlayer, 32.0f);
+// Add receiver with 32-block radius:
+transmitterService.addReceiver(officerUuid, targetUuid, 32.0f);
 ```
+
+---
+
+## Inter-Mod & Network Integration (Fabric)
+
+Companion walkie-talkie items and radio station blocks on Fabric can interface seamlessly using packets:
+* `ServerBoundRadioCreatePacket`
+* `ServerBoundRadioJoinPacket`
+* `ServerBoundRadioLeavePacket`
+* `ServerBoundTransmitterCreatePacket`
+* `ServerBoundTransmitterTogglePacket`
+
+For full packet documentation, see **[Network Packets & Protocols](Network-Packets-&-Protocols)**.

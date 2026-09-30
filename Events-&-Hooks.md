@@ -1,6 +1,10 @@
 # Events & Hooks Reference
 
-DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsEvent` (informational) and `ToolsCancelEvent` (interceptable/cancellable). These allow external plugins to monitor, restrict, or modify voice behaviors in real time.
+DreamVoice provides an event system across both **Paper / Purpur** and **Fabric**.
+* On **Paper**, all events extend `ToolsEvent` (informational) and `ToolsCancelEvent` (cancellable) and are dispatched via Bukkit's event bus.
+* On **Fabric**, all events extend `VoiceEvent` and are dispatched via the `DreamVoiceEvents.VOICE_EVENT` Fabric callback hook.
+
+This allows plugins and mods to monitor, restrict, or modify voice behaviors in real time.
 
 ---
 
@@ -17,6 +21,8 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `SpeakerPlaySoundEvent` | **Yes** | Before audio starts | Fired when playing an audio file, URL, or recording. `getSpeaker()`, `getSource()`, `isLoop()`. |
 | `SpeakerStopSoundEvent` | No | When audio is stopped | Fired when audio playback is stopped. `getSpeaker()`. |
 
+---
+
 ### 2. Wiretaps & Surveillance (`fr.dreamin.dreamvoice.api.wiretap.event`)
 
 | Event Class | Cancellable | Trigger Point | Description / Parameters |
@@ -25,6 +31,8 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `WiretapRemoveEvent` | No | When wiretap is removed | Fired when a listening bug is deleted. `getWiretap()`. |
 | `WiretapSubscribeEvent` | **Yes** | When player listens | Fired when a player starts eavesdropping (`/wiretap listen`). `getWiretap()`, `getPlayerUuid()`. |
 | `WiretapUnsubscribeEvent` | No | When player stops listening | Fired when a player stops eavesdropping. `getWiretap()`, `getPlayerUuid()`. |
+
+---
 
 ### 3. Radios & Transmitters (`fr.dreamin.dreamvoice.api.radio.event`, `transmitter.event`)
 
@@ -35,14 +43,18 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `RadioChannelCreateEvent` | **Yes** | Before new channel is created | Fired when a new frequency channel is allocated. `getChannel()`. |
 | `TransmitterToggleEvent` | **Yes** | When toggling transmitter | Fired when transmitter mode is activated or deactivated. `getPlayerUuid()`, `isEnabled()`. |
 
-### 4. Recordings & Cassettes (`fr.dreamin.dreamvoice.api.recording.event`)
+---
+
+### 4. Audio Recordings & Cassettes (`fr.dreamin.dreamvoice.api.recording.event`)
 
 | Event Class | Cancellable | Trigger Point | Description / Parameters |
 | :--- | :--- | :--- | :--- |
 | `VoiceRecordingStartEvent` | **Yes** | Before recording starts | Fired when voice capture begins. `getSpeakerUuid()`. |
 | `VoiceRecordingStopEvent` | No | When recording ends | Fired when recording finishes and `.dv` is saved. `getRecording()`. |
 | `CassetteCreateEvent` | **Yes** | When creating cassette item | Fired when generating an interactive item. `getRecording()`, `getItemStack()`, `setItemStack(...)`. |
-| `CassettePlayEvent` | **Yes** | When player right-clicks cassette | Fired when playing tape in personal headphones. `getPlayer()`, `getRecording()`, `getItemStack()`. |
+| `CassettePlayEvent` | **Yes** | When player uses cassette | Fired when playing tape in personal headphones. `getPlayer()`, `getRecording()`, `getItemStack()`. |
+
+---
 
 ### 5. DSP Voice Filters (`fr.dreamin.dreamvoice.api.filter.event`)
 
@@ -51,11 +63,15 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `VoiceFilterApplyEvent` | **Yes** | Before filter is applied | Fired when attaching a filter (e.g. `disguise`). `getPlayerUuid()`, `getFilter()`. |
 | `VoiceFilterRemoveEvent` | No | When filter is removed | Fired when detaching a filter. `getPlayerUuid()`, `getFilter()`. |
 
+---
+
 ### 6. VoiceWall Acoustic Occlusion (`fr.dreamin.dreamvoice.api.wall.event`)
 
 | Event Class | Cancellable | Trigger Point | Description / Parameters |
 | :--- | :--- | :--- | :--- |
 | `VoiceWallOcclusionEvent` | **Yes** | During acoustic raycast | Asynchronous event fired when calculating wall occlusion. Canceling bypasses occlusion (0 dB). `getSender()`, `getReceiver()`, `getLossDb()`, `setLossDb(double)`, `isBlocked()`, `setBlocked(boolean)`. |
+
+---
 
 ### 7. Speech-to-Text & Keyword Spotting (`fr.dreamin.dreamvoice.api.speech.event`)
 
@@ -64,6 +80,8 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 | `VoiceKeywordSpokenEvent` | No | Realtime keyword detected | Fired when a player speaks a registered keyword matching Vosk grammar. `getPlayer()`, `getKeyword()`, `getMatchedWord()`, `getConfidence()`. |
 | `TranscriptionStationStartEvent` | **Yes** | Player interacts with station | Fired when an audio cassette is placed on a transcription block. `getPlayer()`, `getBlock()`, `getRecording()`. |
 | `TranscriptionCompleteEvent` | No | Transcription finished | Fired when speech-to-text finishes (local or sidecar). `getRecordingId()`, `getResult()`. |
+
+---
 
 ### 8. Player & Voice Lifecycle (`fr.dreamin.dreamvoice.api.player.event`, `voice.event`)
 
@@ -77,7 +95,37 @@ DreamVoice fires a comprehensive suite of custom Bukkit events extending `ToolsE
 
 ---
 
-## Practical Implementation Examples
+## Fabric Event Registration
+
+On Fabric, register a listener with `DreamVoiceEvents.VOICE_EVENT`:
+
+```java
+import fr.dreamin.dreamvoice.fabric.event.DreamVoiceEvents;
+import fr.dreamin.dreamvoice.api.speaker.event.SpeakerLinkPlayerEvent;
+import fr.dreamin.dreamvoice.api.speech.event.VoiceKeywordSpokenEvent;
+import net.fabricmc.api.ModInitializer;
+
+public class MyFabricVoiceMod implements ModInitializer {
+
+    @Override
+    public void onInitialize() {
+        DreamVoiceEvents.VOICE_EVENT.register(event -> {
+            // Pattern matching on event types:
+            if (event instanceof SpeakerLinkPlayerEvent speakerEvent) {
+                if (speakerEvent.getSpeaker().getName().startsWith("VIP_")) {
+                    speakerEvent.setCancelled(true);
+                }
+            } else if (event instanceof VoiceKeywordSpokenEvent keywordEvent) {
+                System.out.println("Keyword detected: " + keywordEvent.getKeyword().getId());
+            }
+        });
+    }
+}
+```
+
+---
+
+## Paper Practical Implementation Examples
 
 ### Example 1: Restricting Speakers to Host / Staff
 Cancel unauthorized players attempting to link to public auditorium speakers:

@@ -15,7 +15,8 @@
 * **[DSP Voice Filters](DSP-Voice-Filters)**
 * **[Speech & Keyword Spotting](Speech-to-Text-&-Keyword-Spotting)**
 
-### Developer & Support
+### Developer & Integration
 * **[Developer API Guide](Developer-API)**
 * **[Events & Hooks Reference](Events-&-Hooks)**
+* **[Network Packets & Protocols](Network-Packets-&-Protocols)**
 * **[Troubleshooting & FAQ](Troubleshooting-&-FAQ)**

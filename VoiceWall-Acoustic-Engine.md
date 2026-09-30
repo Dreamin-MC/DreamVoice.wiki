@@ -1,6 +1,6 @@
 # VoiceWall Acoustic Engine
 
-The **VoiceWall Acoustic Engine** calculates realistic sound occlusion, material attenuation, and aperture diffraction in real time between speaking and listening players.
+The **VoiceWall Acoustic Engine** calculates realistic sound occlusion, material attenuation, aperture diffraction, and distance air damping in real time between speaking and listening players across both **Paper / Purpur** and **Fabric**.
 
 ---
 
@@ -18,9 +18,9 @@ Speaker (Mouth) ───[ Raycast Line-of-Sight ]───> Listener (Ears)
 ```
 
 ### 1. Direct Line-of-Sight (LOS)
-The engine casts precise spatial rays between head positions. If blocks intersect the path:
+The engine casts spatial rays between head positions. If blocks intersect the path:
 * In `REALISTIC` mode: The attenuation of each block is accumulated based on material categories and thickness.
-* In `STRICT_BLOCK` mode: Any solid block instantly marks direct path as soundproof, handing over to diffraction.
+* In `STRICT_BLOCK` mode: Any solid block instantly marks the direct path as soundproof, handing over to aperture diffraction.
 
 ### 2. Aperture Diffraction
 If direct line of sight is obstructed, the diffraction system casts secondary lateral rays to find adjacent openings (such as open or closed doors, windows, and corridors).
@@ -28,52 +28,54 @@ If direct line of sight is obstructed, the diffraction system casts secondary la
 * If a valid diffraction path is found within `maxPathDistance`, the listener hears the audio realistically emanating from the aperture direction.
 
 ### 3. Atmospheric Air Damping
-Over longer distances, air absorbs high-frequency sound energy faster than low-frequency rumble. When `enableAirDamping` is active, distant audio sounds naturally warmer and muffled rather than simply quieter.
+Over longer distances, air absorbs high-frequency sound energy faster than low-frequency rumble. When `airDamping` is active, distant audio sounds naturally warmer and muffled rather than simply quieter.
 
 ---
 
-## In-Game Visual Debugger
+## Acoustic Visualizer & Debugger
 
-Administrators and developers can inspect the acoustic engine in real time using `/voicewall debug`.
+DreamVoice provides two distinct visual diagnostic tools:
 
-### Particle Visualization
+### 1. Acoustic Visualizer Mode (`/voice visualizer`)
+* Renders real-time 3D particle rays illustrating active audio transmission paths, wall collisions, diffraction bypasses, and 3D speaker audible spheres.
+* **Hand-Held Requirement**: To maintain optimal rendering performance and prevent visual clutter, particles are rendered **only** when the inspecting player has the visualizer tool (compass) equipped in their main hand.
+
+### 2. VoiceWall Raycast Debugger (`/voicewall debug`)
+Administrators can inspect acoustic calculations for specific players.
 * **Green Particles**: Clear line of sight; sound passes unobstructed through air.
 * **Yellow Particles**: Diffracted acoustic path bending through a door, window, or corridor.
 * **Red Particles**: Obstructed ray hitting an impassable solid block or soundproof threshold.
-
-### Action Bar Diagnostics HUD
-When speaking or listening with debug active, the Action Bar displays:
-```text
-VoiceWall | -6.0dB (50%) | [HEARD]
-```
-* **Loss in dB**: Total calculated acoustic attenuation along the best path.
-* **Volume Percentage**: Linear multiplier applied to the Opus audio packet.
-* **Status Flag**: `[HEARD]` if audible, or `[SILENT]` if blocked by the soundproof threshold.
+* **Action Bar HUD**: Displays decibel attenuation (`-6.0dB`), linear volume multiplier (`50%`), and status (`[HEARD]` or `[SILENT]`).
 
 ---
 
-## Java API & Integration
+## In-Game Commands
+
+| Command | Permission | Description |
+| :--- | :--- | :--- |
+| `/voice visualizer [toggle\|on\|off]` | `dreamvoice.visualizer` | Toggles the 3D acoustic visualizer mode (hand-held tool required). |
+| `/voicewall toggle` | `dreamvoice.voicewall.admin` | Globally toggles the VoiceWall occlusion engine. |
+| `/voicewall mode <strict\|realistic\|off>` | `dreamvoice.voicewall.admin` | Switches acoustic calculation mode. |
+| `/voicewall airdamping <true\|false>` | `dreamvoice.voicewall.admin` | Toggles high-frequency distance air absorption. |
+| `/voicewall debug [player]` | `dreamvoice.voicewall.debug` | Toggles visual particle raycasting and Action Bar diagnostics. |
+
+---
+
+## Java API & Integration (Paper & Fabric)
 
 ### Service Retrieval
-Obtain the `VoiceWallService` instance via Bukkit's `ServicesManager` or `DreamAPI`:
-
 ```java
+import fr.dreamin.dreamvoice.api.DreamVoiceAPI;
 import fr.dreamin.dreamvoice.api.wall.service.VoiceWallService;
 import fr.dreamin.dreamvoice.api.wall.model.VoiceWallMode;
-import org.bukkit.Bukkit;
+import java.util.UUID;
 
-// Standard Bukkit retrieval:
-VoiceWallService voiceWall = Bukkit.getServicesManager().load(VoiceWallService.class);
-
-// Or via DreamAPI:
-// VoiceWallService voiceWall = DreamAPI.getAPI().getService(VoiceWallService.class);
+VoiceWallService voiceWall = DreamVoiceAPI.get().wallService();
 ```
 
 ### Dynamic Mode Switching
-Toggle the acoustic mode during minigame phase transitions:
-
 ```java
-// Switch to 100% soundproof investigation mode when trial starts:
+// Switch to strict soundproof mode:
 voiceWall.setMode(VoiceWallMode.STRICT_BLOCK);
 
 // Enable high-frequency air damping:
@@ -81,18 +83,6 @@ voiceWall.setAirDampingEnabled(true);
 ```
 
 ### Enabling Debug HUD Programmatically
-Enable acoustic diagnostics for a moderator or tester:
-
 ```java
-Player player = Bukkit.getPlayer("Admin");
-if (player != null) {
-    voiceWall.setDebugPlayer(player.getUniqueId(), true);
-}
-```
-
-### Packet Interception
-Developers building custom sound routing can call `processEntitySoundPacket` directly:
-
-```java
-voiceWall.processEntitySoundPacket(event, vSender, vReceiver, receiverConnection);
+voiceWall.setDebugPlayer(playerUuid, true);
 ```
