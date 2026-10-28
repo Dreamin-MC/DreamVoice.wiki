@@ -40,7 +40,7 @@
 3. Start or restart the server.
 4. Verify loading in the server console:
    ```text
-   [DreamVoice] Enabling DreamVoice v2.0.2
+   [DreamVoice] Enabling DreamVoice v2.0.3
    [DreamVoice] Simple Voice Chat compatibility layer initialized.
    ```
 
