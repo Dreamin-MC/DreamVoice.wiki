@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.Dreamin-MC.DreamVoice:api:2.0.1")
+    compileOnly("com.github.Dreamin-MC.DreamVoice:api:2.0.2")
 }
 ```
 
@@ -34,7 +34,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.github.Dreamin-MC.DreamVoice:api:2.0.1"
+    compileOnly "com.github.Dreamin-MC.DreamVoice:api:2.0.2"
 }
 ```
 
@@ -55,7 +55,7 @@ dependencies {
     <dependency>
         <groupId>com.github.Dreamin-MC.DreamVoice</groupId>
         <artifactId>api</artifactId>
-        <version>2.0.1</version>
+        <version>2.0.2</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
