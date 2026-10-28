@@ -1,10 +1,10 @@
-# Commands & Permissions Reference
+﻿# Commands & Permissions Reference
 
-This page provides the complete reference of all in-game commands, arguments, and permission nodes available in DreamVoice across both **Paper / Purpur** and **Fabric**.
+This page provides the complete reference of all in-game commands, arguments, and permission nodes available in DreamVoice across **Paper / Purpur**, **Fabric**, and **NeoForge**.
 
 > [!NOTE]
 > Argument syntax convention: `<required>` denotes a mandatory parameter, `[optional]` denotes an optional parameter, and `[option1|option2]` denotes a choice. In the tables below, pipe characters are escaped (`\|`) to maintain table formatting.
-> On Fabric servers, permissions are managed via [LuckPerms Fabric](https://luckperms.net/) or default Vanilla OP level 2.
+> On Fabric and NeoForge servers, permissions are managed via [LuckPerms](https://luckperms.net/), NeoForge PermissionAPI, or default Vanilla OP level 2.`r`n> All commands can be executed using the unified `/voice <module> <action>` syntax (e.g., `/voice radio join`, `/voice speaker create`, `/voice record start`) or direct aliases (`/radio join`, `/speaker create`, `/record start`). Both formats are fully supported across all three platforms.
 
 ---
 

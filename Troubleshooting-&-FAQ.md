@@ -1,4 +1,4 @@
-# Troubleshooting & FAQ
+﻿# Troubleshooting & FAQ
 
 This page addresses common operational questions, network setup issues, and diagnostic resolutions across both **Paper / Purpur** and **Fabric**.
 
@@ -23,11 +23,11 @@ This page addresses common operational questions, network setup issues, and diag
 
 ### Audio crackles or sounds distorted when speaking into a speaker
 * **Cause**: Two conflicting DSP filters or saturated microphone input gain.
-* **Fix**: DreamVoice 2.0.1 decodes raw Opus once per packet with built-in limiter normalization (`AudioLimiter`). Check `/voice filter clear` to reset active DSP chains.
+* **Fix**: DreamVoice 2.0.2 decodes raw Opus once per packet with built-in limiter normalization (`AudioLimiter`). Check `/voice filter clear` to reset active DSP chains.
 
-### Command permissions on Fabric servers
+### Command permissions on Fabric & NeoForge servers
 * **Cause**: Fabric does not use Bukkit's permission system natively.
-* **Fix**: DreamVoice supports [LuckPerms Fabric](https://luckperms.net/) out of the box. Install LuckPerms on your Fabric server and grant nodes like `dreamvoice.visualizer`, `dreamvoice.speaker.create`, etc. Players with Vanilla OP level 2+ also have full access by default.
+* **Fix**: DreamVoice supports [LuckPerms Fabric](https://luckperms.net/) out of the box. Install LuckPerms (or configure NeoForge permissions) on your server and grant nodes like `dreamvoice.visualizer`, `dreamvoice.speaker.create`, etc. Players with Vanilla OP level 2+ also have full access by default.
 
 ### `Netty EncoderException: String too big (was 17, max 16)`
 * **Cause**: Simple Voice Chat imposes a strict 16-character limit on volume category identifiers sent over the network protocol.
@@ -35,7 +35,7 @@ This page addresses common operational questions, network setup issues, and diag
 
 ### Cassette playback is choppy or lags the server
 * **Cause**: Traditional audio players transcode audio through pure-Java Opus encoders.
-* **Fix**: DreamVoice 2.0.1 uses `OpusAudioPlayer`, which streams pre-encoded Opus frames directly without CPU transcoding overhead.
+* **Fix**: DreamVoice 2.0.2 uses `OpusAudioPlayer`, which streams pre-encoded Opus frames directly without CPU transcoding overhead.
 
 ---
 
@@ -48,4 +48,4 @@ This page addresses common operational questions, network setup issues, and diag
 3. **Inspect 3D Acoustic Visualizer**:
    Hold a compass in hand and run `/voice visualizer toggle`.
 4. **Check console for startup errors**:
-   Verify that `[DreamVoice] Simple Voice Chat compatibility layer initialized` appears during startup on Paper, or `[DreamVoice] Initializing DreamVoice Fabric v2.0.1` on Fabric.
+   Verify that `[DreamVoice] Simple Voice Chat compatibility layer initialized` appears during startup on Paper, or `[DreamVoice] Initializing DreamVoice Fabric v2.0.2` on Fabric.

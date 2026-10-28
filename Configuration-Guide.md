@@ -1,10 +1,10 @@
-# Configuration Guide
+﻿# Configuration Guide
 
 Starting with DreamVoice 2.0.0, the configuration architecture transitioned from a monolithic layout to an isolated, **modular per-module directory structure**.
 
 Depending on your server platform:
 * **Paper / Purpur**: Located at `plugins/DreamVoice/`
-* **Fabric**: Located at `config/dreamvoice/`
+* **Fabric**: Located at `config/dreamvoice/``r`n* **NeoForge**: Located at `config/DreamVoice/`
 
 Both platforms share identical JSON structures and file schemas.
 

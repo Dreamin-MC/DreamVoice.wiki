@@ -1,8 +1,8 @@
-# Developer API Guide
+﻿# Developer API Guide
 
-DreamVoice exposes a comprehensive, high-performance API allowing external plugins, minigames, frameworks, and Fabric mods to interact with all voice and acoustic subsystems.
+DreamVoice exposes a comprehensive, high-performance API allowing external plugins, minigames, frameworks, Fabric mods, and NeoForge mods to interact with all voice and acoustic subsystems.
 
-Starting with **v2.0.1**, DreamVoice features a unified multiplatform architecture: whether your code runs on **Paper / Purpur** or **Fabric**, the service locator, model classes, and core interfaces remain identical.
+Starting with **v2.0.1**, DreamVoice features a unified multiplatform architecture: whether your code runs on **Paper / Purpur**, **Fabric**, or **NeoForge**, the service locator, model classes, and core interfaces remain identical.
 
 ---
 
@@ -76,12 +76,31 @@ repositories {
 
 dependencies {
     // DreamVoice API
-    modCompileOnly "com.github.Dreamin-MC.DreamVoice:api:2.0.1"
+    modCompileOnly "com.github.Dreamin-MC.DreamVoice:api:2.0.2"
 
     // If you need direct access to Fabric network packet classes:
     // modCompileOnly "com.github.Dreamin-MC.DreamVoice:fabric:2.0.1"
 }
 ```
+
+---
+
+### 3. NeoForge Mod Setup (ModDevGradle)
+
+If you are developing a NeoForge mod that integrates with DreamVoice:
+
+#### Gradle Groovy (`build.gradle`)
+``groovy
+repositories {
+    mavenCentral()
+    maven { url = "https://jitpack.io" }
+    maven { url = "https://maven.neoforged.net/releases" }
+}
+
+dependencies {
+    compileOnly "com.github.Dreamin-MC.DreamVoice:api:2.0.2"
+}
+``
 
 ---
 

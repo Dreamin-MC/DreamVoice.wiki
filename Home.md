@@ -1,12 +1,12 @@
-# DreamVoice Documentation
+﻿# DreamVoice Documentation
 
-**DreamVoice** is a high-performance, modular voice and acoustics engine designed for **Paper / Purpur 26.1.2+** and **Fabric 26.1.2+** powered by **Simple Voice Chat (SVC) 2.6.20+**. It transforms voice communication in Minecraft with realistic sound occlusion, soundproof rooms, physical audio cassettes, 3D spatial speakers, wiretaps, walkie-talkies, speech-to-text with realtime keyword spotting, file-first DSP voice filters, and a real-time acoustic visualizer.
+**DreamVoice** is a high-performance, modular voice and acoustics engine designed for **Paper / Purpur 26.1.2+** and **Fabric / NeoForge 26.1.2+** powered by **Simple Voice Chat (SVC) 2.6.20+**. It transforms voice communication in Minecraft with realistic sound occlusion, soundproof rooms, physical audio cassettes, 3D spatial speakers, wiretaps, walkie-talkies, speech-to-text with realtime keyword spotting, file-first DSP voice filters, and a real-time acoustic visualizer.
 
 ---
 
 ## Key Features
 
-* **Dual-Platform Architecture**: Full first-class support for both **Paper / Purpur servers** (as a plugin) and **Fabric servers** (as a mod), sharing an identical high-performance core engine and API.
+* **Triple-Platform Architecture**: Full first-class support for **Paper / Purpur servers** (as a plugin), **Fabric servers** (as a mod), and **NeoForge servers** (as a mod), sharing an identical high-performance core engine and API.
 * **VoiceWall Acoustic Engine**: Real-time sound occlusion through walls, aperture diffraction around doors, and high-frequency air damping over distance.
 * **Acoustic Visualizer Mode**: Live 3D particle raycasting displaying direct line-of-sight sound paths, wall hits, aperture diffraction routes, and speaker audible bubbles in real time (visible only when holding the visualizer tool in hand).
 * **Acoustic Rooms & Soundproofing**: Define soundproof zones and acoustic presets (`Cuboid`) with isolation percentages, spatial reverberation, and automatic room voice filters.
@@ -35,7 +35,7 @@
 ### 2. Installation
 
 #### For Paper / Purpur Servers:
-1. Place `DreamVoice-paper-2.0.1.jar` into your server's `plugins/` directory.
+1. Place `DreamVoice.jar` into your server's `plugins/` directory.
 2. Ensure `voicechat` is installed and properly configured with its UDP port open.
 3. Start or restart the server.
 4. Verify loading in the server console:
@@ -45,14 +45,25 @@
    ```
 
 #### For Fabric Servers:
-1. Place `DreamVoice-fabric-2.0.1.jar` into your server's `mods/` directory.
+1. Place `DreamVoice-fabric-2.0.2.jar` into your server's `mods/` directory.
 2. Ensure `voicechat-fabric` and `fabric-api` are installed in `mods/`.
 3. Start or restart the server.
 4. Verify loading in the server console:
    ```text
-   [DreamVoice] Initializing DreamVoice Fabric v2.0.1
+   [DreamVoice] Initializing DreamVoice Fabric v2.0.2
    [DreamVoice] Fabric networking packets registered successfully.
    ```
+
+#### For NeoForge Servers:
+1. Place `DreamVoice-neoforge-2.0.2.jar` into your server's `mods/` directory.
+2. Ensure `voicechat-neoforge` is installed in `mods/`.
+3. Start or restart the server.
+4. Verify loading in the server console:
+   ``text
+   [dreamvoice] DreamVoice NeoForge initialized successfully.
+   [dreamvoice] SVC API ready ! Init DreamVoice...
+   [dreamvoice] DreamVoice is ready !
+   ``
 
 ### 3. First Verification in Game
 * Verify status: `/dv status`
